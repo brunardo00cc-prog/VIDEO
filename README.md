@@ -1,54 +1,15 @@
-# Remotion video
+# Video publicitario: Nativa Café (marca ficticia)
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+Anuncio vertical 1080x1920, 30 fps, 25,5 s, hecho con [Remotion](https://www.remotion.dev/).
 
-Welcome to your Remotion project!
+Escenas: intro con logo → gancho ("¿Otra vez haciendo fila?") → app en un teléfono 3D (menú, personalización, pedido) → tarjetas flotantes con reseñas y tiempo de espera → seguimiento del pedido y notificación → cierre con logo y llamado a la acción.
 
-## Commands
+## Uso
 
-**Install Dependencies**
-
-```console
-npm i --loglevel=error
+```bash
+npm i
+npm run dev                                 # vista previa en Remotion Studio
+npx remotion render NativaCafe out/nativa-cafe.mp4   # exportar MP4
 ```
 
-**Start Preview**
-
-```console
-npm run dev
-```
-
-**Render video**
-
-```console
-npx remotion render
-```
-
-**Upgrade Remotion**
-
-```console
-npx remotion upgrade
-```
-
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+Para cambiar textos, precios o colores: `src/theme.ts` (paleta y tipografía) y `src/scenes/*.tsx` (cada escena). La duración de cada escena está en `src/Ad.tsx`.
