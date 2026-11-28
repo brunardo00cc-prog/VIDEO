@@ -28,3 +28,13 @@ npx remotion render StarbucksSpec out/starbucks.mp4 --gl=swangle
 ```
 
 `--gl=swangle` evita cuadros corruptos del mapa 3D al renderizar en la nube.
+
+### Versión rock (`StarbucksRock`)
+
+Mismo recorrido en modo nocturno (verde #006341 y negro #242221 de starbucks.com.ar),
+con música rock original de ElevenLabs a 120 BPM. Los cortes, palabras gigantes,
+tarjetas y efectos caen en el beat (un golpe cada 15 frames, el primero en el frame 14; ver `src/starbucks/Rock.tsx`).
+
+```bash
+npx remotion render StarbucksRock out/starbucks-rock.mp4 --gl=swangle
+```

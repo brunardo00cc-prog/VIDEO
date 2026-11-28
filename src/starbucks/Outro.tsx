@@ -5,9 +5,9 @@ import { Wordmark } from "./Intro";
 import { CL, lerp, useSpr, Words } from "./common";
 import { fontFamily, G } from "./theme";
 
-export const Outro: React.FC = () => {
+export const Outro: React.FC<{ rock?: boolean }> = ({ rock = false }) => {
   const frame = useCurrentFrame();
-  const fadeIn = lerp(frame, [0, 18], [0, 1]);
+  const fadeIn = rock ? 1 : lerp(frame, [0, 18], [0, 1]);
   const cup = useSpr(4, 12, 0.9, 130);
   const pill = useSpr(44, 14);
   const foot = interpolate(frame, [52, 66], [0, 1], CL);
@@ -37,7 +37,7 @@ export const Outro: React.FC = () => {
         </div>
         <Words
           text="Hacé una pausa."
-          delay={20}
+          delay={rock ? 30 : 20}
           stagger={5}
           accent={["pausa."]}
           accentColor={G.gold}

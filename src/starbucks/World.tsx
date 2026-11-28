@@ -2,6 +2,8 @@ import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { CupIcon } from "./Cup";
 import { CL, lerp } from "./common";
+import { BeatCtx, beatPulse, usePal } from "./pal";
+import { useContext } from "react";
 import { Overlays } from "./Overlays";
 import { CTRL_PTS, LEN, PATH_D, PLANE_H, PLANE_W, pointAt, STOP_IDX, STOPS } from "./route";
 import { fontFamily, G } from "./theme";
@@ -92,7 +94,7 @@ const nearRoute = (x: number, y: number, r: number) => {
 };
 
 const BUILDINGS = (() => {
-  const out: { x: number; y: number; w: number; h: number; c: string; i: number }[] = [];
+  const out: { x: number; y: number; w: number; h: number; c: number; i: number }[] = [];
   let i = 0;
   for (let gy = 520; gy < 2080; gy += 190) {
     for (let gx = 120; gx < 1720; gx += 190) {
@@ -102,8 +104,7 @@ const BUILDINGS = (() => {
       const y = gy + 120;
       if (nearRoute(x, y, 170)) continue;
       if (Math.hypot(x - 900, y - 640) < 260) continue;
-      const cols = [G.white, "#F3F7F4", "#E2EEE7", "#CFE3D7"];
-      out.push({ x, y, w: 90 + rnd(i + 5) * 60, h: 110 + rnd(i + 9) * 230, c: cols[i % 4], i });
+      out.push({ x, y, w: 90 + rnd(i + 5) * 60, h: 110 + rnd(i + 9) * 230, c: i % 4, i });
     }
   }
   return out;
@@ -120,14 +121,16 @@ const TREES = (() => {
   return out;
 })();
 
-const Building: React.FC<{ w: number; h: number; c: string; i: number }> = ({ w, h, c, i }) => {
+const Building: React.FC<{ w: number; h: number; c: number; i: number }> = ({ w, h, c: ci, i }) => {
+  const M = usePal();
+  const c = M.buildings[ci];
   const rows = Math.floor((h - 30) / 34);
   return (
     <div
       style={{
         width: w,
         height: h,
-        background: `linear-gradient(90deg, ${c} 0%, ${c} 62%, #BBD3C6 62%, #A9C7B8 100%)`,
+        background: `linear-gradient(90deg, ${c} 0%, ${c} 62%, ${M.side[0]} 62%, ${M.side[1]} 100%)`,
         borderRadius: "10px 10px 4px 4px",
         boxShadow: "0 0 0 2px rgba(30,57,50,0.06)",
         display: "flex",
@@ -146,7 +149,8 @@ const Building: React.FC<{ w: number; h: number; c: string; i: number }> = ({ w,
                 width: (w * 0.62 - 38) / 2,
                 height: 18,
                 borderRadius: 4,
-                background: rnd(i * 13 + r * 3 + k) > 0.7 ? G.gold : "#9DBFAF",
+                background: rnd(i * 13 + r * 3 + k) > M.winLit ? (M.night ? "#F7C873" : G.gold) : M.winOff,
+                boxShadow: M.night && rnd(i * 13 + r * 3 + k) > M.winLit ? "0 0 14px rgba(247,200,115,0.8)" : undefined,
                 opacity: 0.75,
               }}
             />
@@ -236,6 +240,7 @@ const Pin: React.FC<{ p: number; t: number }> = ({ p, t }) => (
 
 // ---------- capa plana del mapa ----------
 const MapFlat: React.FC<{ p: number; cam: Cam; w: number }> = ({ p, cam, w }) => {
+  const M = usePal();
   const clipH = cam.fy + 1100;
   const passed = (frac: number) => p >= frac - 0.002;
   const ripple = (k: number) => ((w - 480 + k * 22) % 66) / 66;
@@ -254,10 +259,10 @@ const MapFlat: React.FC<{ p: number; cam: Cam; w: number }> = ({ p, cam, w }) =>
           <rect x={-200} y={-200} width={PLANE_W + 400} height={Math.max(0, clipH + 200)} />
         </clipPath>
         <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#EEF4F0" />
-          <stop offset="0.55" stopColor="#E3EEE7" />
-          <stop offset="0.7" stopColor="#D3E7DA" />
-          <stop offset="1" stopColor="#C6E0CF" />
+          <stop offset="0" stopColor={M.ground[0]} />
+          <stop offset="0.55" stopColor={M.ground[1]} />
+          <stop offset="0.7" stopColor={M.ground[2]} />
+          <stop offset="1" stopColor={M.ground[3]} />
         </linearGradient>
       </defs>
       <g clipPath="url(#near)">
@@ -275,8 +280,8 @@ const MapFlat: React.FC<{ p: number; cam: Cam; w: number }> = ({ p, cam, w }) =>
               cy={y}
               rx={(420 - r * 75) * k}
               ry={(260 - r * 46) * k}
-              fill={r === 0 ? "#BFDBC9" : "none"}
-              stroke="#A9CDB7"
+              fill={r === 0 ? M.hill : "none"}
+              stroke={M.hillLine}
               strokeWidth={4}
             />
           )),
@@ -284,14 +289,14 @@ const MapFlat: React.FC<{ p: number; cam: Cam; w: number }> = ({ p, cam, w }) =>
         {/* surcos de café */}
         <g transform="rotate(-8 900 3300)" opacity={0.85}>
           {new Array(28).fill(0).map((_, i) => (
-            <line key={i} x1={80} x2={1720} y1={2950 + i * 52} y2={2950 + i * 52} stroke="#4E9470" strokeWidth={16} strokeLinecap="round" strokeDasharray="1 28" />
+            <line key={i} x1={80} x2={1720} y1={2950 + i * 52} y2={2950 + i * 52} stroke={M.rows} strokeWidth={16} strokeLinecap="round" strokeDasharray="1 28" />
           ))}
         </g>
         {/* río */}
-        <path d="M-50 2760 C400 2620 700 2820 1100 2640 S1600 2480 1900 2520" stroke="#B6D9DA" strokeWidth={90} fill="none" />
-        <path d="M-50 2760 C400 2620 700 2820 1100 2640 S1600 2480 1900 2520" stroke="#D3ECEC" strokeWidth={30} fill="none" />
+        <path d="M-50 2760 C400 2620 700 2820 1100 2640 S1600 2480 1900 2520" stroke={M.river[0]} strokeWidth={90} fill="none" />
+        <path d="M-50 2760 C400 2620 700 2820 1100 2640 S1600 2480 1900 2520" stroke={M.river[1]} strokeWidth={30} fill="none" />
         {/* ciudad: calles y manzanas */}
-        <rect x={0} y={420} width={PLANE_W} height={1720} fill="#F5F9F6" />
+        <rect x={0} y={420} width={PLANE_W} height={1720} fill={M.city} />
         {new Array(9).fill(0).map((_, gy) =>
           new Array(9).fill(0).map((__, gx) => {
             const i = gy * 9 + gx;
@@ -304,21 +309,21 @@ const MapFlat: React.FC<{ p: number; cam: Cam; w: number }> = ({ p, cam, w }) =>
                 width={150}
                 height={150}
                 rx={20}
-                fill={park ? "#BFDDC9" : "#E1ECE5"}
+                fill={park ? M.park : M.block}
               />
             );
           }),
         )}
         {/* plaza tostadero y local */}
-        <circle cx={CTRL_PTS[STOP_IDX.roast][0]} cy={CTRL_PTS[STOP_IDX.roast][1]} r={150} fill="#E9DFD0" opacity={0.8} />
-        <circle cx={900} cy={680} r={190} fill={G.white} />
+        <circle cx={CTRL_PTS[STOP_IDX.roast][0]} cy={CTRL_PTS[STOP_IDX.roast][1]} r={150} fill={M.roastPlaza} opacity={0.8} />
+        <circle cx={900} cy={680} r={190} fill={M.storePlaza} />
         {/* ruta */}
-        <path d={PATH_D} stroke={G.white} strokeWidth={58} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <path d={PATH_D} stroke="#9CC4B1" strokeWidth={12} fill="none" strokeLinecap="round" strokeDasharray="2 26" />
+        <path d={PATH_D} stroke={M.casing} strokeWidth={58} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={PATH_D} stroke={M.dash} strokeWidth={12} fill="none" strokeLinecap="round" strokeDasharray="2 26" />
         <path
           d={PATH_D}
-          stroke={G.green}
-          strokeOpacity={0.25}
+          stroke={M.route}
+          strokeOpacity={M.routeGlow}
           strokeWidth={70}
           fill="none"
           strokeLinecap="round"
@@ -327,7 +332,7 @@ const MapFlat: React.FC<{ p: number; cam: Cam; w: number }> = ({ p, cam, w }) =>
         />
         <path
           d={PATH_D}
-          stroke={G.green}
+          stroke={M.route}
           strokeWidth={28}
           fill="none"
           strokeLinecap="round"
@@ -340,15 +345,15 @@ const MapFlat: React.FC<{ p: number; cam: Cam; w: number }> = ({ p, cam, w }) =>
           const on = passed(k === 0 ? STOPS.roast : STOPS.city);
           return (
             <g key={idx}>
-              <circle cx={x} cy={y} r={40} fill={G.white} stroke={on ? G.green : "#9CC4B1"} strokeWidth={10} />
-              <circle cx={x} cy={y} r={16} fill={on ? G.gold : "#9CC4B1"} />
+              <circle cx={x} cy={y} r={40} fill={M.stopFill} stroke={on ? M.route : M.dash} strokeWidth={10} />
+              <circle cx={x} cy={y} r={16} fill={on ? G.gold : M.dash} />
             </g>
           );
         })}
         {/* ondas del destino */}
         {w > 480
           ? [0, 1, 2].map((k) => (
-              <circle key={k} cx={900} cy={720} r={40 + ripple(k) * 240} fill="none" stroke={G.green} strokeWidth={8} opacity={1 - ripple(k)} />
+              <circle key={k} cx={900} cy={720} r={40 + ripple(k) * 240} fill="none" stroke={M.route} strokeWidth={8} opacity={1 - ripple(k)} />
             ))
           : null}
         {/* marcador */}
@@ -370,8 +375,12 @@ const MapFlat: React.FC<{ p: number; cam: Cam; w: number }> = ({ p, cam, w }) =>
 
 export const World: React.FC = () => {
   const w = useCurrentFrame();
+  const M = usePal();
+  const beat = useContext(BeatCtx);
+  const kick = beat.on ? beatPulse(w, beat.period, beat.offset, 8) : 0;
   const p = progressAt(w);
-  const cam = camAt(w);
+  const cam0 = camAt(w);
+  const cam = { ...cam0, s: cam0.s * (1 + kick * 0.03) };
   const m = pointAt(p);
   const hot = interpolate(w, [175, 200], [0, 1], CL);
   const pinP = (() => {
@@ -380,10 +389,10 @@ export const World: React.FC = () => {
     const k = Math.min(1, t / 14);
     return k < 1 ? k * k : 1 - Math.abs(Math.sin((t - 14) / 3)) * Math.exp(-(t - 14) / 6) * 0.08;
   })();
-  const fadeIn = interpolate(w, [0, 12], [0, 1], CL);
+  const fadeIn = M.night ? 1 : interpolate(w, [0, 12], [0, 1], CL);
 
   return (
-    <AbsoluteFill style={{ background: "#EAF3EE", fontFamily, opacity: fadeIn, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: M.bg, fontFamily, opacity: fadeIn, overflow: "hidden" }}>
       <AbsoluteFill style={{ perspective: PERSP, perspectiveOrigin: `50% ${ORIGIN_Y}px` }}>
         <div
           style={{
@@ -426,11 +435,11 @@ export const World: React.FC = () => {
       {/* niebla de horizonte */}
       <AbsoluteFill
         style={{
-          background: "linear-gradient(to bottom, #EAF3EE 0%, rgba(234,243,238,0.92) 14%, rgba(234,243,238,0) 38%)",
+          background: `linear-gradient(to bottom, rgb(${M.fog}) 0%, rgba(${M.fog},0.92) 14%, rgba(${M.fog},0) 38%)`,
         }}
       />
       <AbsoluteFill
-        style={{ background: "radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 55%, rgba(19,37,31,0.28) 100%)" }}
+        style={{ background: `radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 55%, ${M.vignette} 100%)` }}
       />
       <Overlays w={w} p={p} />
     </AbsoluteFill>

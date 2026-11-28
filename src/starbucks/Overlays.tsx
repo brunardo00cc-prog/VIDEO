@@ -3,7 +3,15 @@ import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } fr
 import { CupIcon } from "./Cup";
 import { Check, CL, lerp, Words } from "./common";
 import { STOPS } from "./route";
+import { BeatCtx, usePal } from "./pal";
+import { useContext } from "react";
 import { G, handFamily } from "./theme";
+
+// En la versión rock, las entradas caen justo en el beat
+const useSnap = () => {
+  const b = useContext(BeatCtx);
+  return (f: number) => (b.on ? Math.round((f - b.offset) / b.period) * b.period + b.offset : f);
+};
 
 const useCard = (inAt: number, outAt: number) => {
   const f = useCurrentFrame();
@@ -22,8 +30,11 @@ const Card: React.FC<{
   from?: "left" | "right";
   children: React.ReactNode;
   dark?: boolean;
-}> = ({ inAt, outAt, x, y, width = 560, from = "left", children, dark }) => {
+}> = ({ inAt: in0, outAt, x, y, width = 560, from = "left", children, dark }) => {
+  const M = usePal();
+  const inAt = useSnap()(in0);
   const { s, o, float } = useCard(inAt, outAt);
+  const blur = M.night ? Math.max(0, (1 - s) * 18) : 0;
   if (s <= 0.001 || o >= 1) return null;
   const dx = (from === "left" ? -1 : 1) * (1 - s) * 160;
   return (
@@ -36,9 +47,13 @@ const Card: React.FC<{
         padding: "30px 36px",
         boxSizing: "border-box",
         borderRadius: 38,
-        background: dark ? "rgba(30,57,50,0.94)" : "rgba(255,255,255,0.95)",
-        color: dark ? G.white : G.ink,
-        boxShadow: "0 34px 70px rgba(19,37,31,0.28), 0 4px 0 rgba(255,255,255,0.6) inset",
+        background: M.night ? (dark ? "rgba(0,112,74,0.92)" : M.card) : dark ? "rgba(30,57,50,0.94)" : "rgba(255,255,255,0.95)",
+        color: M.night ? G.white : dark ? G.white : G.ink,
+        border: M.night ? `2px solid ${M.cardBorder}` : undefined,
+        filter: blur > 0.3 ? `blur(${blur}px)` : undefined,
+        boxShadow: M.night
+          ? "0 30px 70px rgba(0,0,0,0.55), 0 0 40px rgba(0,178,106,0.25)"
+          : "0 34px 70px rgba(19,37,31,0.28), 0 4px 0 rgba(255,255,255,0.6) inset",
         transform: `translate(${dx}px, ${float - o * 60}px) scale(${0.7 + s * 0.3}) perspective(900px) rotateY(${(1 - s) * (from === "left" ? 25 : -25)}deg)`,
         opacity: Math.min(1, s * 1.5) * (1 - o),
       }}
@@ -71,8 +86,10 @@ const Chip: React.FC<{ children: React.ReactNode; on?: number }> = ({ children, 
   </div>
 );
 
-const Headline: React.FC<{ text: string; inAt: number; outAt: number; accent?: string[] }> = ({ text, inAt, outAt, accent }) => {
+const Headline: React.FC<{ text: string; inAt: number; outAt: number; accent?: string[] }> = ({ text, inAt: in0, outAt, accent }) => {
   const f = useCurrentFrame();
+  const M = usePal();
+  const inAt = useSnap()(in0);
   if (f < inAt - 2 || f > outAt + 14) return null;
   return (
     <AbsoluteFill style={{ alignItems: "center", paddingTop: 150 }}>
@@ -81,8 +98,16 @@ const Headline: React.FC<{ text: string; inAt: number; outAt: number; accent?: s
         delay={inAt}
         out={outAt}
         accent={accent}
-        accentColor={G.green}
-        style={{ fontSize: 92, fontWeight: 800, color: G.house, letterSpacing: -2.5, width: 960, lineHeight: 1.05 }}
+        accentColor={M.night ? M.route : G.green}
+        style={{
+          fontSize: 92,
+          fontWeight: 800,
+          color: M.text,
+          letterSpacing: -2.5,
+          width: 960,
+          lineHeight: 1.05,
+          textShadow: M.night ? "0 0 30px rgba(0,178,106,0.35), 0 6px 24px rgba(0,0,0,0.6)" : undefined,
+        }}
       />
     </AbsoluteFill>
   );

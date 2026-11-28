@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import { Ad, AD_DURATION } from "./Ad";
 import { StarbucksAd, STARBUCKS_DURATION } from "./starbucks/StarbucksAd";
+import { StarbucksRock } from "./starbucks/Rock";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -16,6 +17,14 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="StarbucksSpec"
         component={StarbucksAd}
+        durationInFrames={STARBUCKS_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="StarbucksRock"
+        component={StarbucksRock}
         durationInFrames={STARBUCKS_DURATION}
         fps={30}
         width={1080}
