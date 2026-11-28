@@ -38,3 +38,11 @@ tarjetas y efectos caen en el beat (un golpe cada 15 frames, el primero en el fr
 ```bash
 npx remotion render StarbucksRock out/starbucks-rock.mp4 --gl=swangle
 ```
+
+## StarbucksKinetic (UI Kinetic Typography, 15s, 1080x1920 @ 60fps)
+
+Spec ad (no oficial). Código en `src/kinetic/`: `LogoGlow`, `OrderWidget`, `ChatBubble`, `ImpactWord`, `LyricsCard`, `EndLogo`, y `MotionBlur` (un `<feGaussianBlur>` SVG cuyo `stdDeviation` sale de la velocidad del frame, más un stretch en el eje del movimiento). Los videos de fondo `public/kinetic/bg-pour.mp4` y `bg-hand.mp4` son placeholders (fotos generadas con zoom lento): reemplazalos por footage real con el mismo nombre.
+
+```
+npx remotion render StarbucksKinetic out/kinetic.mp4 --gl=swangle
+```
