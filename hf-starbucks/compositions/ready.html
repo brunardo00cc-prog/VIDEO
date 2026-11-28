@@ -1,0 +1,58 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: var(--font-display); color: var(--color-ink); }
+    #re-glow { position: absolute; right: -200px; top: -100px; width: 1300px; height: 1300px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(203,162,88,0.35) 0%, rgba(203,162,88,0) 65%); }
+    #re-copy { position: absolute; left: 150px; top: 330px; }
+    .re-line { font-size: 150px; font-weight: 900; letter-spacing: -6px; line-height: 0.95; text-transform: uppercase; }
+    #re-l2 { color: var(--color-gold); }
+    #re-card { position: absolute; left: 1130px; top: 120px; width: 600px; height: 840px; border-radius: 44px;
+      background: linear-gradient(180deg, #1B2421 0%, #121816 100%); border: 2px solid rgba(255,255,255,0.12);
+      box-shadow: 0 60px 120px rgba(0,0,0,0.6), 0 0 80px rgba(203,162,88,0.2); padding: 52px 48px; }
+    .re-label { font-size: 28px; font-weight: 700; letter-spacing: 4px; color: rgba(255,255,255,0.55); }
+    #re-name { margin-top: 18px; font-size: 92px; font-weight: 800; font-style: italic; color: var(--color-gold); line-height: 1; }
+    #re-drink { margin-top: 16px; font-size: 32px; font-weight: 600; color: rgba(255,255,255,0.8); }
+    #re-eta { margin-top: 60px; font-size: 120px; font-weight: 900; letter-spacing: -4px; line-height: 1; }
+    #re-eta small { font-size: 40px; font-weight: 700; letter-spacing: 0; color: rgba(255,255,255,0.6); }
+    #re-bar { margin-top: 40px; height: 16px; border-radius: 8px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    #re-fill { width: 100%; height: 100%; background: linear-gradient(90deg, var(--color-accent), var(--color-glow)); transform-origin: 0 50%; }
+    #re-steps { display: flex; justify-content: space-between; margin-top: 44px; }
+    .re-step { display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 28px; font-weight: 700; color: rgba(255,255,255,0.85); }
+    .re-dot { width: 46px; height: 46px; border-radius: 50%; background: var(--color-glow); box-shadow: 0 0 24px rgba(0,168,98,0.8); }
+  </style>
+  <div id="root" data-composition-id="ready" data-width="1920" data-height="1080">
+    <div id="re-glow" data-layout-ignore class="clip" data-start="0" data-duration="2"></div>
+    <div id="re-copy" class="clip" data-start="0" data-duration="2">
+      <div class="re-line" id="re-l1">Hecho a</div>
+      <div class="re-line" id="re-l2">tu manera</div>
+    </div>
+    <div id="re-card" class="clip" data-start="0" data-duration="2">
+      <div class="re-label">PEDIDO PARA</div>
+      <div id="re-name">Sofi</div>
+      <div id="re-drink">Caramel Macchiato · Grande · Avena</div>
+      <div id="re-eta">4 <small>min</small></div>
+      <div id="re-bar"><div id="re-fill"></div></div>
+      <div id="re-steps">
+        <div class="re-step"><div class="re-dot" id="re-d1"></div>Recibido</div>
+        <div class="re-step"><div class="re-dot" id="re-d2"></div>Preparando</div>
+        <div class="re-step"><div class="re-dot" id="re-d3"></div>¡Listo!</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#re-l1", { x: -420, opacity: 0, filter: "blur(24px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 0.0);
+    tl.fromTo("#re-l2", { x: -420, opacity: 0, filter: "blur(24px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 0.25);
+    tl.fromTo("#re-card", { scaleY: 0.96, scaleX: 1.04 }, { scaleY: 1, scaleX: 1, duration: 0.3, ease: "back.out(2)" }, 0);
+    tl.fromTo("#re-name", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 0.1);
+    tl.fromTo("#re-drink", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+    tl.fromTo("#re-eta", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.3);
+    tl.fromTo("#re-fill", { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "power1.inOut" }, 0.35);
+    tl.fromTo("#re-d1", { scale: 0, opacity: 0.3 }, { scale: 1, opacity: 1, duration: 0.22, ease: "back.out(3)" }, 0.48);
+    tl.fromTo("#re-d2", { scale: 0, opacity: 0.3 }, { scale: 1, opacity: 1, duration: 0.22, ease: "back.out(3)" }, 0.98);
+    tl.fromTo("#re-d3", { scale: 0, opacity: 0.3 }, { scale: 1, opacity: 1, duration: 0.22, ease: "back.out(3)" }, 1.48);
+    tl.to("#re-card", { x: 1200, opacity: 0, filter: "blur(30px)", duration: 0.22, ease: "power3.in" }, 1.78);
+    tl.to("#re-copy", { x: -500, opacity: 0, filter: "blur(24px)", duration: 0.22, ease: "power3.in" }, 1.78);
+    window.__timelines["ready"] = tl;
+  </script>
+</template>

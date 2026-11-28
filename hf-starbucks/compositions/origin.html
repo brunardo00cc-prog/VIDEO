@@ -1,0 +1,68 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: var(--font-display); color: var(--color-ink); }
+    #og-sphere { position: absolute; left: 860px; top: 40px; width: 1000px; height: 1000px; }
+    #og-copy { position: absolute; left: 150px; top: 300px; }
+    .og-line { font-size: 140px; font-weight: 900; letter-spacing: -6px; line-height: 0.95; text-transform: uppercase; }
+    #og-l2 { color: var(--color-glow); }
+    #og-pill { margin-top: 44px; display: inline-flex; align-items: center; gap: 18px; padding: 22px 34px; border-radius: 999px;
+      background: rgba(255,255,255,0.07); border: 2px solid rgba(0,168,98,0.6); font-size: 32px; font-weight: 600; }
+    #og-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--color-gold); }
+  </style>
+  <div id="root" data-composition-id="origin" data-width="1920" data-height="1080">
+    <canvas id="og-sphere" class="clip" data-start="0" data-duration="2.5" width="1000" height="1000"></canvas>
+    <div id="og-copy" class="clip" data-start="0" data-duration="2.5">
+      <div class="og-line" id="og-l1">Grano de</div>
+      <div class="og-line" id="og-l2">altura</div>
+      <div id="og-pill"><div id="og-dot"></div>100% Arábica</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Esfera de partículas determinística (posiciones fijas, rotación = tiempo del timeline)
+      const N = 1100;
+      const pts = [];
+      const ga = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (i / (N - 1)) * 2;
+        const r = Math.sqrt(1 - y * y);
+        const th = ga * i;
+        pts.push([Math.cos(th) * r, y, Math.sin(th) * r, i % 9 === 0]);
+      }
+      const cv = document.querySelector("#og-sphere");
+      const ctx = cv.getContext("2d");
+      const st = { t: 0, form: 0 };
+      function draw() {
+        ctx.clearRect(0, 0, 1000, 1000);
+        const a = st.t * 0.9, b = 0.35;
+        const R = 330 * (0.4 + 0.6 * st.form);
+        for (const [x, y, z, gold] of pts) {
+          const x1 = x * Math.cos(a) + z * Math.sin(a);
+          const z1 = -x * Math.sin(a) + z * Math.cos(a);
+          const y2 = y * Math.cos(b) - z1 * Math.sin(b);
+          const z2 = y * Math.sin(b) + z1 * Math.cos(b);
+          const k = 1 / (1.9 - z2 * 0.5);
+          const sx = 500 + x1 * R * k * 1.6;
+          const sy = 500 + y2 * R * k * 1.6;
+          const al = 0.25 + 0.75 * ((z2 + 1) / 2);
+          ctx.fillStyle = gold ? `rgba(203,162,88,${al})` : `rgba(0,190,110,${al})`;
+          const s = (gold ? 4.2 : 2.8) * k * 1.6;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, s * 1.25, s, a, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      const tl = gsap.timeline({ paused: true, onUpdate: draw });
+      tl.fromTo(st, { t: 0 }, { t: 2.5, duration: 2.5, ease: "none" }, 0);
+      tl.fromTo(st, { form: 0 }, { form: 1, duration: 0.6, ease: "power3.out" }, 0);
+      tl.fromTo("#og-sphere", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 0);
+      tl.fromTo("#og-l1", { x: -420, opacity: 0, filter: "blur(24px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 0.0);
+      tl.fromTo("#og-l2", { x: -420, opacity: 0, filter: "blur(24px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 0.5);
+      tl.fromTo("#og-pill", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0.75);
+      tl.to("#og-copy", { y: -80, opacity: 0, filter: "blur(20px)", duration: 0.2, ease: "power3.in" }, 2.28);
+      tl.to("#og-sphere", { scale: 1.6, opacity: 0, duration: 0.22, ease: "power3.in" }, 2.28);
+      draw();
+      window.__timelines["origin"] = tl;
+    })();
+  </script>
+</template>

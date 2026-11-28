@@ -1,0 +1,62 @@
+<!doctype html>
+<html
+  lang="es"
+  data-composition-variables='[
+  {"id":"color-ground","type":"color","label":"Fondo","default":"#0B0F0D"},
+  {"id":"color-ink","type":"color","label":"Texto","default":"#FFFFFF"},
+  {"id":"color-accent","type":"color","label":"Verde marca","default":"#006341"},
+  {"id":"color-glow","type":"color","label":"Verde brillo","default":"#00A862"},
+  {"id":"color-gold","type":"color","label":"Dorado","default":"#CBA258"},
+  {"id":"font-display","type":"string","label":"Tipografía","default":"Montserrat"}
+]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --color-ground: #0b0f0d;
+        --color-ink: #ffffff;
+        --color-accent: #006341;
+        --color-glow: #00a862;
+        --color-gold: #cba258;
+        --font-display: "Montserrat";
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--color-ground); }
+      #root { width: 100%; height: 100%; position: relative; font-family: var(--font-display); }
+      #bg { position: absolute; inset: 0; background: var(--color-ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080">
+      <div id="bg"></div>
+
+      <div id="intro" data-composition-id="intro" data-composition-src="compositions/intro.html" data-start="0" data-duration="2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="order" data-composition-id="order" data-composition-src="compositions/order.html" data-start="2" data-duration="3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="ready" data-composition-id="ready" data-composition-src="compositions/ready.html" data-start="5" data-duration="2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="origin" data-composition-id="origin" data-composition-src="compositions/origin.html" data-start="7" data-duration="2.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="words" data-composition-id="words" data-composition-src="compositions/words.html" data-start="9.5" data-duration="2.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="endcard" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="12" data-duration="3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+
+      <!-- Música: rock original (ElevenLabs), 120 BPM; arranca en el primer golpe -->
+      <audio id="music" class="clip" src="assets/audio/rock.mp3" data-start="0" data-duration="15" data-media-start="0.48" data-volume="0.8" data-fade-out="0.8" data-track-index="2"></audio>
+
+      <!-- Efectos -->
+      <audio id="sfx-w1" class="clip" src="assets/audio/whoosh.mp3" data-start="1.82" data-duration="0.9" data-volume="0.7" data-track-index="3"></audio>
+      <audio id="sfx-p1" class="clip" src="assets/audio/pop.mp3" data-start="3.0" data-duration="0.4" data-volume="0.8" data-track-index="3"></audio>
+      <audio id="sfx-p2" class="clip" src="assets/audio/pop.mp3" data-start="3.5" data-duration="0.4" data-volume="0.8" data-track-index="3"></audio>
+      <audio id="sfx-click" class="clip" src="assets/audio/click.mp3" data-start="4.0" data-duration="0.4" data-volume="1" data-track-index="3"></audio>
+      <audio id="sfx-p3" class="clip" src="assets/audio/pop.mp3" data-start="5.5" data-duration="0.4" data-volume="0.7" data-track-index="3"></audio>
+      <audio id="sfx-p4" class="clip" src="assets/audio/pop.mp3" data-start="6.0" data-duration="0.4" data-volume="0.7" data-track-index="3"></audio>
+      <audio id="sfx-p5" class="clip" src="assets/audio/pop.mp3" data-start="6.5" data-duration="0.4" data-volume="0.8" data-track-index="3"></audio>
+      <audio id="sfx-w2" class="clip" src="assets/audio/whoosh2.mp3" data-start="6.85" data-duration="0.85" data-volume="0.6" data-track-index="4"></audio>
+      <audio id="sfx-w3" class="clip" src="assets/audio/whoosh3.mp3" data-start="9.35" data-duration="0.9" data-volume="0.6" data-track-index="3"></audio>
+      <audio id="sfx-impact" class="clip" src="assets/audio/impact.mp3" data-start="12.0" data-duration="1" data-volume="0.9" data-track-index="3"></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
