@@ -1,15 +1,26 @@
 import { Composition } from "remotion";
 import { Ad, AD_DURATION } from "./Ad";
+import { StarbucksAd, STARBUCKS_DURATION } from "./starbucks/StarbucksAd";
 
 export const RemotionRoot: React.FC = () => {
   return (
-    <Composition
-      id="NativaCafe"
-      component={Ad}
-      durationInFrames={AD_DURATION}
-      fps={30}
-      width={1080}
-      height={1920}
-    />
+    <>
+      <Composition
+        id="NativaCafe"
+        component={Ad}
+        durationInFrames={AD_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="StarbucksSpec"
+        component={StarbucksAd}
+        durationInFrames={STARBUCKS_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+    </>
   );
 };
