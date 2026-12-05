@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Shrikhand&family=Space+Mono:wght@700&display=block" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+  :root {
+    --cream: #f4e9d0; --orange: #f26a2e; --mustard: #eab230; --turq: #26b3a6;
+    --pink: #f283ad; --blue: #2b4cb0; --ink: #231f20; --red: #e23b2e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); }
+  #root { position: absolute; inset: 0; overflow: hidden; background: var(--cream); }
+  .sc { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .abs { position: absolute; }
+  .h { visibility: hidden; opacity: 0; }
+  .groovy { font-family: "Shrikhand", serif; line-height: 1; }
+  .bowl { font-family: "Bowlby One", sans-serif; line-height: 0.86; letter-spacing: -2px; }
+  .mono { font-family: "Space Mono", monospace; font-weight: 700; }
+  .line { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; }
+  .w { display: inline-block; margin: 0 0.12em; }
+  .out { -webkit-text-stroke: 12px var(--ink); paint-order: stroke fill; }
+  .riso-t { text-shadow: 9px 9px 0 var(--turq); }
+  .riso-p { text-shadow: 9px 9px 0 var(--pink); }
+  .riso-i { text-shadow: 10px 10px 0 var(--ink); }
+
+  /* papel */
+  .paper { position: absolute; inset: 0; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(35,31,32,.13) 30%, transparent 34%); background-size: 26px 26px; }
+  .bigdots { position: absolute; inset: 0; background-image: radial-gradient(circle, var(--pink) 34%, transparent 37%); background-size: 60px 60px;
+    -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 0, transparent 70%); mask-image: radial-gradient(circle at 100% 0%, #000 0, transparent 70%); opacity: .55; }
+  .rays { position: absolute; width: 2600px; height: 2600px; left: -760px; top: -340px; border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, var(--orange) 0 5deg, var(--cream) 5deg 10deg, var(--mustard) 10deg 15deg, var(--cream) 15deg 20deg); }
+  .sun { position: absolute; width: 380px; height: 380px; left: 350px; top: 770px; border-radius: 50%; background: var(--pink);
+    box-shadow: 0 0 0 22px var(--cream), 0 0 0 40px var(--turq); }
+
+  /* stickers: borde blanco + sombra de puntos */
+  .stk { position: absolute; }
+  .stk > .sh, .stk > .fg { position: absolute; inset: 0; }
+  .stk svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .stk > .fg { filter: drop-shadow(6px 0 0 #fff) drop-shadow(-6px 0 0 #fff) drop-shadow(0 6px 0 #fff) drop-shadow(0 -6px 0 #fff); }
+  .stk > .sh { transform: translate(18px, 20px); opacity: .6;
+    filter: drop-shadow(6px 0 0 #000) drop-shadow(-6px 0 0 #000) drop-shadow(0 6px 0 #000) drop-shadow(0 -6px 0 #000) brightness(0);
+    -webkit-mask-image: radial-gradient(circle, #000 40%, transparent 46%); -webkit-mask-size: 10px 10px;
+    mask-image: radial-gradient(circle, #000 40%, transparent 46%); mask-size: 10px 10px; }
+
+  /* tira de papel */
+  .strip { position: absolute; height: 170px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 14px 14px 0 rgba(35,31,32,.35); }
+  .tape { position: absolute; background: rgba(236, 222, 178, .92);
+    clip-path: polygon(0 6%, 3% 0, 6% 8%, 9% 0, 12% 6%, 88% 4%, 91% 0, 94% 8%, 97% 0, 100% 6%, 100% 94%, 97% 100%, 94% 92%, 91% 100%, 88% 95%, 12% 96%, 9% 100%, 6% 92%, 3% 100%, 0 94%);
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 6px, transparent 6px 22px); }
+
+  /* vinilo */
+  #vinyl { position: absolute; width: 860px; height: 860px; left: 110px; top: 400px; }
+  #disc { position: absolute; inset: 0; border-radius: 50%; background:
+      radial-gradient(circle, transparent 0 190px, rgba(255,255,255,.06) 191px, transparent 193px),
+      repeating-radial-gradient(circle, #1b1819 0 5px, #2a2627 5px 7px), #1b1819;
+    box-shadow: 20px 22px 0 rgba(35,31,32,.35); border: 8px solid #fff; }
+  #label { position: absolute; width: 330px; height: 330px; left: 257px; top: 257px; border-radius: 50%; background: var(--orange);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--cream); }
+  #label .groovy { font-size: 92px; -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; }
+  #label .mono { font-size: 25px; color: var(--ink); margin-top: 6px; }
+  #label::after { content: ""; position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--cream); left: 152px; top: 152px; }
+  #sheen { position: absolute; inset: 8px; border-radius: 50%;
+    background: conic-gradient(from 20deg, transparent 0 30deg, rgba(255,255,255,.16) 45deg, transparent 60deg 210deg, rgba(255,255,255,.12) 225deg, transparent 240deg); }
+
+  /* desgarro */
+  .tear { position: absolute; inset: 0; visibility: hidden; }
+  .tear .half { position: absolute; inset: 0; }
+  .tear .edge, .tear .face { position: absolute; inset: 0; }
+  .tear .edge { background: #fffaf0; }
+
+  /* acabado riso */
+  #grain { position: absolute; left: -100px; top: -100px; width: 1280px; height: 2120px; pointer-events: none; mix-blend-mode: multiply; opacity: .55;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  #fiber { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .35;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='540' height='540'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .55 -.12'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"); }
+  #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(90, 50, 20, .28) 100%); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="23.2" data-width="1080" data-height="1920">
+
+  <div id="stage" class="abs" style="inset:0">
+  <!-- 1 · ¡EY! -->
+  <div id="s1" class="sc">
+    <div class="paper" style="background:var(--cream)"></div>
+    <div id="rays1" class="rays"></div>
+    <div id="sun1" class="sun"></div>
+    <div id="eyLines" class="abs h" style="left:40px;top:460px;width:1000px;height:1000px"></div>
+    <div class="abs bo" style="left:140px;top:610px;width:800px;height:700px"><div id="ey" class="stk h" data-stk="ey" style="inset:0"></div></div>
+  </div>
+
+  <!-- 2 · Sí, sí, todos saben quién soy -->
+  <div id="s2" class="sc">
+    <div class="paper" style="background:var(--mustard)"></div><div class="bigdots"></div>
+    <div class="line bo groovy" style="top:250px;font-size:170px;color:var(--cream)"><span class="w out h" id="w2a">Sí,</span><span class="w out h" id="w2b">sí,</span></div>
+    <div class="line bo groovy" style="top:470px;font-size:132px;color:var(--blue)"><span class="w h riso-p" id="w2c">todos</span><span class="w h riso-p" id="w2d">saben</span></div>
+    <div class="line bo groovy" style="top:660px;font-size:165px;color:var(--pink)"><span class="w out h" id="w2e">quién</span></div>
+    <div class="line bo" style="top:880px;height:420px">
+      <div id="soy" class="h" style="position:relative;display:inline-block;width:1000px;height:420px">
+        <span class="bowl abs" id="soyT" style="left:0;width:1000px;top:0;font-size:400px;color:var(--turq);mix-blend-mode:multiply">SOY</span>
+        <span data-layout-ignore class="bowl abs" id="soyP" style="left:0;width:1000px;top:0;font-size:400px;color:var(--pink);mix-blend-mode:multiply">SOY</span>
+      </div>
+    </div>
+    <div class="abs bo" style="left:140px;top:1440px;width:800px;height:300px;transform:rotate(-6deg)"><div id="ticket" class="stk h" data-stk="ticket" style="inset:0"></div></div>
+  </div>
+
+  <!-- 3/4 · grupito, mirada, ninguno me dijo nada -->
+  <div id="s3" class="sc">
+    <div class="paper" style="background:var(--pink)"></div><div class="dots"></div>
+    <div id="s3a">
+      <div class="line bo groovy" style="top:190px;font-size:124px;color:var(--cream)"><span class="w out h" id="w3a">Lo</span><span class="w out h" id="w3b">vi</span><span class="w out h" id="w3c">a</span><span class="w out h" id="w3d">tu</span></div>
+      <div class="line bo groovy" style="top:360px;font-size:200px;color:var(--blue)"><span class="w h riso-t" id="w3e">grupito,</span></div>
+    </div>
+    <div id="s3b">
+      <div class="line bo groovy" style="top:190px;font-size:124px;color:var(--cream)"><span class="w out h" id="w3f">le</span><span class="w out h" id="w3g">clavé</span><span class="w out h" id="w3h">la</span></div>
+      <div class="line bo groovy" style="top:360px;font-size:210px;color:var(--turq)"><span class="w out h" id="w3i">mirada</span></div>
+    </div>
+    <div id="glasses">
+      <div class="abs" style="left:50px;top:1000px;width:290px;height:130px"><div class="bo abs" style="inset:0"><div id="g1" class="stk h" data-stk="glasses" data-c="#f26a2e" style="inset:0"></div></div></div>
+      <div class="abs" style="left:395px;top:1000px;width:290px;height:130px"><div class="bo abs" style="inset:0"><div id="g2" class="stk h" data-stk="glasses" data-c="#26b3a6" style="inset:0"></div></div></div>
+      <div class="abs" style="left:740px;top:1000px;width:290px;height:130px"><div class="bo abs" style="inset:0"><div id="g3" class="stk h" data-stk="glasses" data-c="#2b4cb0" style="inset:0"></div></div></div>
+    </div>
+    <div id="bubbles">
+      <div id="b1" class="stk h" data-stk="bubble" style="left:85px;top:780px;width:230px;height:175px"></div>
+      <div id="b2" class="stk h" data-stk="bubble" style="left:430px;top:770px;width:230px;height:175px"></div>
+      <div id="b3" class="stk h" data-stk="bubble" style="left:775px;top:780px;width:230px;height:175px"></div>
+      <div id="bl1" class="abs h" style="left:50px;top:720px;width:300px;height:300px"></div>
+      <div id="bl2" class="abs h" style="left:395px;top:710px;width:300px;height:300px"></div>
+      <div id="bl3" class="abs h" style="left:740px;top:720px;width:300px;height:300px"></div>
+    </div>
+    <div id="eyes3">
+      <div id="e1" class="stk" data-stk="eye" style="left:40px;top:1330px;width:480px;height:340px"></div>
+      <div id="e2" class="stk" data-stk="eye" style="left:560px;top:1330px;width:480px;height:340px"></div>
+    </div>
+    <div id="strip" class="strip h" style="left:-40px;top:1420px;width:1160px;background:var(--cream)">
+      <div id="stripT" class="bowl" style="font-size:84px;color:var(--ink);letter-spacing:0"></div>
+    </div>
+  </div>
+
+  <!-- 5 · pesa y banana -->
+  <div id="s5" class="sc">
+    <div class="paper" style="background:var(--cream)"></div>
+    <div class="abs" style="left:0;top:1700px;width:1080px;height:80px;background:var(--orange)"></div>
+    <div class="abs" style="left:0;top:1780px;width:1080px;height:70px;background:var(--mustard)"></div>
+    <div class="abs" style="left:0;top:1850px;width:1080px;height:70px;background:var(--pink)"></div>
+    <div class="line bo groovy" style="top:200px;font-size:124px;color:var(--orange)"><span class="w out h" id="w5a">Y</span><span class="w out h" id="w5b">eso</span><span class="w out h" id="w5c">que</span></div>
+    <div class="line bo groovy" style="top:360px;font-size:150px;color:var(--blue)"><span class="w out h" id="w5d">no</span><span class="w out h" id="w5e">entreno</span></div>
+    <div class="abs" style="left:40px;top:860px;width:560px;height:240px"><div class="bo abs" style="inset:0"><div id="pesa" class="stk h" data-stk="pesa" style="inset:0"></div></div></div>
+    <div class="abs" style="left:600px;top:780px;width:420px;height:350px"><div class="bo abs" style="inset:0"><div id="banana" class="stk h" data-stk="banana" style="inset:0"></div></div></div>
+    <div class="line bo groovy" style="top:1250px;font-size:124px;color:var(--pink)"><span class="w out h" id="w5f">y</span><span class="w out h" id="w5g">parezco</span></div>
+    <div class="line bo groovy" style="top:1410px;font-size:180px;color:var(--mustard)"><span class="w out h" id="w5h">un</span><span class="w out h" id="w5i">banana</span></div>
+  </div>
+
+  <!-- 6 · PERO NO DIJERON NADA (azul) -->
+  <div id="s6" class="sc">
+    <div class="paper" style="background:var(--blue)"></div><div class="dots"></div>
+    <div class="line bo bowl riso-p" style="top:470px;font-size:240px;color:var(--cream)"><span class="w h" id="w6a">PERO</span></div>
+    <div class="line bo bowl riso-p" style="top:690px;font-size:270px;color:var(--cream)"><span class="w h" id="w6b">NO</span></div>
+    <div class="line bo bowl riso-p" style="top:930px;font-size:205px;color:var(--cream)"><span class="w h" id="w6c">DIJERON</span></div>
+    <div class="line bo bowl riso-p" style="top:1130px;font-size:330px;color:var(--mustard)"><span class="w h" id="w6d">NADA</span></div>
+  </div>
+
+  <!-- 7 · tiras sobre turquesa + ojos -->
+  <div id="s7" class="sc">
+    <div class="paper" style="background:var(--turq)"></div><div class="dots"></div>
+    <div class="strip h" id="t1" style="left:-20px;top:240px;width:820px;background:var(--orange);transform:rotate(-2deg)"><span class="bowl" style="font-size:110px;color:var(--ink)">LO VI A</span></div>
+    <div class="strip h" id="t2" style="left:180px;top:430px;width:920px;background:var(--mustard);transform:rotate(1.5deg)"><span class="bowl" style="font-size:110px;color:var(--ink)">TU GRUPITO,</span></div>
+    <div class="strip h" id="t3" style="left:-20px;top:620px;width:840px;background:var(--pink);transform:rotate(-1.5deg)"><span class="bowl" style="font-size:110px;color:var(--ink)">LE CLAVÉ</span></div>
+    <div class="strip h" id="t4" style="left:120px;top:810px;width:980px;background:var(--cream);transform:rotate(2deg)"><span class="bowl" style="font-size:120px;color:var(--blue)">LA MIRADA</span></div>
+    <div id="eyes7">
+      <div id="e3" class="stk" data-stk="eye" style="left:-20px;top:1180px;width:560px;height:400px"></div>
+      <div id="e4" class="stk" data-stk="eye" style="left:540px;top:1180px;width:560px;height:400px"></div>
+    </div>
+  </div>
+
+  <!-- 8 · NINGUNO ME DIJO NADA (naranja) + cinta -->
+  <div id="s8" class="sc">
+    <div class="paper" style="background:var(--orange)"></div><div class="dots"></div>
+    <div class="line bo bowl riso-i" style="top:300px;font-size:300px;color:var(--cream)"><span class="w h" id="w8a">NIN</span></div>
+    <div class="line bo bowl riso-i" style="top:580px;font-size:300px;color:var(--cream)"><span class="w h" id="w8b">GUNO</span></div>
+    <div class="line bo bowl riso-i" style="top:890px;font-size:215px;color:var(--mustard)"><span class="w h" id="w8c">ME DIJO</span></div>
+    <div class="line bo bowl riso-i" style="top:1100px;font-size:320px;color:var(--cream)"><span class="w h" id="w8d">NADA</span></div>
+    <div id="tape" class="tape h" style="left:20px;top:1170px;width:1040px;height:210px;transform:rotate(-7deg)"></div>
+  </div>
+
+  <!-- 9 · guante ¡POW! -->
+  <div id="s9" class="sc">
+    <div class="paper" style="background:var(--cream)"></div><div class="bigdots"></div>
+    <div class="line bo groovy" style="top:200px;font-size:150px;color:var(--blue)"><span class="w out h" id="w9a">Quizás</span></div>
+    <div class="line bo groovy" style="top:380px;font-size:135px;color:var(--orange)"><span class="w out h" id="w9b">algún</span><span class="w out h" id="w9c">día</span></div>
+    <div class="line bo groovy" style="top:560px;font-size:150px;color:var(--turq)"><span class="w out h" id="w9d">me</span><span class="w out h" id="w9e">rompan</span></div>
+    <div class="line bo bowl riso-p" style="top:1450px;font-size:205px;color:var(--ink)"><span class="w h" id="w9f">LA</span><span class="w h" id="w9g">CARA</span></div>
+    <div id="powLines" class="abs h" style="left:40px;top:560px;width:1000px;height:1000px"></div>
+    <div class="abs bo" style="left:40px;top:700px;width:640px;height:500px"><div id="pow" class="stk h" data-stk="pow" style="inset:0"></div></div>
+    <div class="abs" style="left:330px;top:800px;width:680px;height:560px"><div id="glove" class="stk h" data-stk="glove" style="inset:0"></div></div>
+  </div>
+
+  <!-- 10 · PERO NO DIJERON NADA (rosa) -->
+  <div id="s10" class="sc">
+    <div class="paper" style="background:var(--pink)"></div><div class="dots"></div>
+    <div class="line bo bowl riso-t" style="top:470px;font-size:240px;color:var(--blue)"><span class="w h" id="w10a">PERO</span></div>
+    <div class="line bo bowl riso-t" style="top:690px;font-size:270px;color:var(--blue)"><span class="w h" id="w10b">NO</span></div>
+    <div class="line bo bowl riso-t" style="top:930px;font-size:205px;color:var(--blue)"><span class="w h" id="w10c">DIJERON</span></div>
+    <div class="line bo bowl riso-i" style="top:1130px;font-size:330px;color:var(--orange)"><span class="w h" id="w10d">NADA</span></div>
+  </div>
+
+  <!-- 11 · vinilo y loop -->
+  <div id="s11" class="sc">
+    <div class="paper" style="background:var(--cream)"></div>
+    <div id="rays2" class="rays"></div>
+    <div id="sun2" class="sun"></div>
+    <div id="vinyl">
+      <div id="spin" class="abs" style="inset:0"><div id="disc"></div>
+        <div id="label" data-layout-ignore><div class="groovy">Oscu</div><div class="mono">NO DIJERON NADA</div></div>
+      </div>
+      <div id="sheen"></div>
+    </div>
+    <div id="fin" class="line bowl" style="top:1450px;font-size:128px;color:transparent">
+      <span class="w" id="f1" style="-webkit-text-stroke:5px var(--ink)">NO</span><span class="w" id="f2" style="-webkit-text-stroke:5px var(--ink)">DIJERON</span><br><span class="w" id="f3" style="-webkit-text-stroke:5px var(--ink);font-size:190px">NADA</span>
+    </div>
+  </div>
+
+  </div>
+  <div id="tear1" class="tear"></div>
+  <div id="tear2" class="tear"></div>
+
+  <div id="fx" class="abs" style="inset:0"></div>
+  <div id="swipe" class="abs h" style="inset:0;overflow:hidden">
+    <div class="abs sw" style="left:-700px;top:-500px;width:2500px;height:1000px;background:var(--orange);transform:rotate(-18deg)"></div>
+    <div class="abs sw" style="left:-700px;top:450px;width:2500px;height:1000px;background:var(--pink);transform:rotate(-18deg)"></div>
+    <div class="abs sw" style="left:-700px;top:1400px;width:2500px;height:1000px;background:var(--turq);transform:rotate(-18deg)"></div>
+    <div class="dots"></div>
+  </div>
+  <div id="flash" class="abs h" style="inset:0"><div class="dots"></div></div>
+  <div id="fiber"></div>
+  <div id="grain"></div>
+  <div id="vig"></div>
+
+  <!-- Canción: «No Dijeron Nada» (Oscu), 0:48.4–1:11.6 -->
+  <audio id="song" class="clip" src="assets/audio/song.mp3" data-start="0" data-duration="23.2" data-volume="1" data-track-index="2"></audio>
+
+  <!-- Efectos de papel (sintetizados con código) -->
+  <audio id="x01" class="clip" src="assets/audio/sello.mp3" data-start="0.100" data-duration="0.3" data-volume="0.6" data-track-index="3"></audio>
+  <audio id="x02" class="clip" src="assets/audio/pop.mp3" data-start="0.123" data-duration="0.2" data-volume="0.5" data-track-index="4"></audio>
+  <audio id="x03" class="clip" src="assets/audio/rasgado.mp3" data-start="1.597" data-duration="0.5" data-volume="0.6" data-track-index="3"></audio>
+  <audio id="x04" class="clip" src="assets/audio/sello.mp3" data-start="3.087" data-duration="0.3" data-volume="0.55" data-track-index="3"></audio>
+  <audio id="x05" class="clip" src="assets/audio/pop.mp3" data-start="3.388" data-duration="0.2" data-volume="0.4" data-track-index="4"></audio>
+  <audio id="x06" class="clip" src="assets/audio/pop.mp3" data-start="3.829" data-duration="0.2" data-volume="0.35" data-track-index="3"></audio>
+  <audio id="x07" class="clip" src="assets/audio/pop.mp3" data-start="3.948" data-duration="0.2" data-volume="0.35" data-track-index="4"></audio>
+  <audio id="x08" class="clip" src="assets/audio/pop.mp3" data-start="4.067" data-duration="0.2" data-volume="0.35" data-track-index="3"></audio>
+  <audio id="x09" class="clip" src="assets/audio/boing.mp3" data-start="5.630" data-duration="0.7" data-volume="0.45" data-track-index="4"></audio>
+  <audio id="x10" class="clip" src="assets/audio/rasgado.mp3" data-start="6.639" data-duration="0.5" data-volume="0.35" data-track-index="3"></audio>
+  <audio id="x11" class="clip" src="assets/audio/pop.mp3" data-start="7.181" data-duration="0.2" data-volume="0.5" data-track-index="4"></audio>
+  <audio id="x12" class="clip" src="assets/audio/pop.mp3" data-start="7.322" data-duration="0.2" data-volume="0.5" data-track-index="3"></audio>
+  <audio id="x13" class="clip" src="assets/audio/pop.mp3" data-start="7.462" data-duration="0.2" data-volume="0.5" data-track-index="4"></audio>
+  <audio id="x14" class="clip" src="assets/audio/golpe.mp3" data-start="8.131" data-duration="0.6" data-volume="0.7" data-track-index="3"></audio>
+  <audio id="x15" class="clip" src="assets/audio/boing.mp3" data-start="9.787" data-duration="0.7" data-volume="0.5" data-track-index="4"></audio>
+  <audio id="x16" class="clip" src="assets/audio/golpe.mp3" data-start="11.397" data-duration="0.6" data-volume="0.6" data-track-index="3"></audio>
+  <audio id="x17" class="clip" src="assets/audio/rasgado.mp3" data-start="11.850" data-duration="0.5" data-volume="0.35" data-track-index="4"></audio>
+  <audio id="x18" class="clip" src="assets/audio/boing.mp3" data-start="13.551" data-duration="0.7" data-volume="0.4" data-track-index="3"></audio>
+  <audio id="x19" class="clip" src="assets/audio/rasgado.mp3" data-start="15.898" data-duration="0.5" data-volume="0.5" data-track-index="4"></audio>
+  <audio id="x20" class="clip" src="assets/audio/pow.mp3" data-start="17.860" data-duration="0.8" data-volume="0.75" data-track-index="3"></audio>
+  <audio id="x21" class="clip" src="assets/audio/rasgado.mp3" data-start="18.380" data-duration="0.5" data-volume="0.6" data-track-index="4"></audio>
+  <audio id="x22" class="clip" src="assets/audio/golpe.mp3" data-start="19.922" data-duration="0.6" data-volume="0.6" data-track-index="3"></audio>
+  <audio id="x23" class="clip" src="assets/audio/scratch.mp3" data-start="20.490" data-duration="0.6" data-volume="0.55" data-track-index="4"></audio>
+  <audio id="x24" class="clip" src="assets/audio/rasgado.mp3" data-start="7.78" data-duration="0.5" data-volume="0.45" data-track-index="5"></audio>
+  <audio id="x25" class="clip" src="assets/audio/rasgado.mp3" data-start="14.57" data-duration="0.5" data-volume="0.45" data-track-index="5"></audio>
+</div>
+
+<script>
+(function () {
+  const C = { cream: "#f4e9d0", orange: "#f26a2e", mustard: "#eab230", turq: "#26b3a6", pink: "#f283ad", blue: "#2b4cb0", ink: "#231f20", red: "#e23b2e" };
+  // RNG con semilla (nada de Math.random)
+  function rng(seed) { return function () { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const R = rng(1977);
+  let uid = 0;
+
+  function star(n, ro, ri, cx, cy, r) {
+    const p = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2;
+      const rad = (i % 2 ? ri : ro) * (0.88 + r() * 0.24);
+      p.push((cx + Math.cos(a) * rad).toFixed(1) + "," + (cy + Math.sin(a) * rad).toFixed(1));
+    }
+    return p.join(" ");
+  }
+  function burstLines(n, r0, r1, r) {
+    let s = '<svg viewBox="0 0 1000 1000" style="width:100%;height:100%;overflow:visible">';
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + r() * 0.2;
+      const a0 = r0 + r() * 40, a1 = r1 - r() * 80;
+      s += `<line x1="${500 + Math.cos(a) * a0}" y1="${500 + Math.sin(a) * a0}" x2="${500 + Math.cos(a) * a1}" y2="${500 + Math.sin(a) * a1}" stroke="${C.ink}" stroke-width="16" stroke-linecap="round"/>`;
+    }
+    return s + "</svg>";
+  }
+  const glassesSVG = (c) => `<svg viewBox="0 0 300 130"><path d="M24 34 H276" stroke="${c}" stroke-width="16" stroke-linecap="round"/><rect x="16" y="26" width="122" height="88" rx="40" fill="${c}" stroke="${C.ink}" stroke-width="6"/><rect x="162" y="26" width="122" height="88" rx="40" fill="${c}" stroke="${C.ink}" stroke-width="6"/><rect x="30" y="40" width="94" height="60" rx="28" fill="${C.ink}"/><rect x="176" y="40" width="94" height="60" rx="28" fill="${C.ink}"/><path d="M46 56 l26 -7 M192 56 l26 -7" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".85"/></svg>`;
+  const S = {
+    ey: () => `<svg viewBox="0 0 800 700"><polygon points="${star(16, 360, 250, 400, 350, R)}" fill="${C.mustard}" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/><text x="400" y="440" text-anchor="middle" font-family="Shrikhand" font-size="250" fill="${C.pink}" stroke="${C.ink}" stroke-width="14" paint-order="stroke" stroke-linejoin="round">¡Ey!</text></svg>`,
+    pow: () => `<svg viewBox="0 0 640 500"><polygon points="${star(13, 310, 200, 320, 250, R)}" fill="${C.pink}" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/><text x="320" y="310" text-anchor="middle" font-family="Bowlby One" font-size="170" fill="${C.mustard}" stroke="${C.ink}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" transform="rotate(-8 320 250)">¡POW!</text></svg>`,
+    ticket: () => `<svg viewBox="0 0 800 300"><path d="M30 0 H770 A30 30 0 0 0 800 30 V120 A30 30 0 0 0 800 180 V270 A30 30 0 0 0 770 300 H30 A30 30 0 0 0 0 270 V180 A30 30 0 0 0 0 120 V30 A30 30 0 0 0 30 0 Z" fill="${C.cream}" stroke="${C.ink}" stroke-width="8"/><rect x="24" y="24" width="560" height="56" fill="${C.turq}"/><text x="304" y="66" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="34" fill="${C.ink}">ENTRADA · LADO A</text><text x="304" y="190" text-anchor="middle" font-family="Shrikhand" font-size="104" fill="${C.orange}" stroke="${C.ink}" stroke-width="8" paint-order="stroke">Oscu</text><text x="304" y="258" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="40" fill="${C.ink}">NO DIJERON NADA</text><line x1="612" y1="20" x2="612" y2="280" stroke="${C.ink}" stroke-width="5" stroke-dasharray="14 12"/><text x="705" y="150" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="34" fill="${C.pink}" stroke="${C.ink}" stroke-width="2" transform="rotate(-90 705 150)">Nº 0048</text></svg>`,
+    glasses: (el) => glassesSVG(el.dataset.c),
+    bubble: () => `<svg viewBox="0 0 240 180"><path d="M30 10 H210 Q230 10 230 30 V110 Q230 130 210 130 H120 L76 172 L86 130 H30 Q10 130 10 110 V30 Q10 10 30 10Z" fill="#fff" stroke="${C.ink}" stroke-width="8" stroke-linejoin="round"/><circle cx="78" cy="70" r="14" fill="${C.ink}"/><circle cx="120" cy="70" r="14" fill="${C.ink}"/><circle cx="162" cy="70" r="14" fill="${C.ink}"/></svg>`,
+    eye: () => { const id = "ec" + (uid++); return `<svg viewBox="0 -24 300 240"><defs><clipPath id="${id}"><path d="M10 100 Q150 -20 290 100 Q150 220 10 100Z"/></clipPath></defs><path d="M10 100 Q150 -20 290 100 Q150 220 10 100Z" fill="#fff"/><g clip-path="url(#${id})"><g class="pupil"><circle cx="150" cy="100" r="60" fill="${C.turq}" stroke="${C.ink}" stroke-width="6"/><circle cx="150" cy="100" r="29" fill="${C.ink}"/><circle cx="168" cy="82" r="11" fill="#fff"/></g></g><path d="M10 100 Q150 -20 290 100 Q150 220 10 100Z" fill="none" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/><path d="M62 52 L46 20 M108 33 L101 2 M150 29 V-4 M192 33 L199 2 M238 52 L254 20" stroke="${C.ink}" stroke-width="9" stroke-linecap="round"/></svg>`; },
+    pesa: () => `<svg viewBox="0 0 560 240"><rect x="50" y="104" width="460" height="32" rx="10" fill="#9aa0a8" stroke="${C.ink}" stroke-width="7"/><rect x="60" y="20" width="64" height="200" rx="16" fill="${C.blue}" stroke="${C.ink}" stroke-width="7"/><rect x="124" y="44" width="46" height="152" rx="12" fill="${C.turq}" stroke="${C.ink}" stroke-width="7"/><rect x="436" y="20" width="64" height="200" rx="16" fill="${C.blue}" stroke="${C.ink}" stroke-width="7"/><rect x="390" y="44" width="46" height="152" rx="12" fill="${C.turq}" stroke="${C.ink}" stroke-width="7"/><rect x="214" y="90" width="132" height="60" rx="8" fill="${C.cream}" stroke="${C.ink}" stroke-width="6"/><text x="280" y="134" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="34" fill="${C.ink}">50KG</text><path d="M76 40 V120 M452 40 V120" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/></svg>`,
+    banana: () => `<svg viewBox="0 0 420 350"><path d="M52 92 Q70 290 250 300 Q370 304 396 236 Q350 260 270 252 Q132 236 108 84 Z" fill="${C.mustard}" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/><path d="M120 150 Q160 250 280 268" fill="none" stroke="#c98d17" stroke-width="8" stroke-linecap="round"/><path d="M52 92 L40 54 L72 46 L108 84 Z" fill="#6b4a2b" stroke="${C.ink}" stroke-width="8" stroke-linejoin="round"/><g transform="translate(118 132) rotate(-22) scale(.62)">${glassesSVG(C.pink).replace(/<\/?svg[^>]*>/g, "")}</g><path d="M228 246 Q262 262 292 244" fill="none" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/></svg>`,
+    glove: () => `<svg viewBox="0 0 680 560"><rect x="500" y="150" width="160" height="260" rx="18" fill="${C.cream}" stroke="${C.ink}" stroke-width="10"/><path d="M520 190 H640 M520 250 H640 M520 310 H640" stroke="${C.red}" stroke-width="10"/><path d="M520 120 Q520 40 330 40 Q70 40 44 250 Q30 470 290 490 L520 450 Z" fill="${C.red}" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/><path d="M360 380 Q240 420 190 360 Q160 300 260 290 Q330 290 360 330" fill="${C.red}" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/><path d="M150 120 Q250 70 380 82" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" opacity=".55"/></svg>`,
+  };
+  document.querySelectorAll("[data-stk]").forEach((el) => {
+    const svg = S[el.dataset.stk](el);
+    el.innerHTML = `<div class="sh" aria-hidden="true" data-layout-ignore>${svg}</div><div class="fg">${svg.replace(/id="(ec\d+)"/, 'id="$1f"').replace(/url\(#(ec\d+)\)/, "url(#$1f)")}</div>`;
+  });
+  document.getElementById("eyLines").innerHTML = burstLines(22, 330, 500, R);
+  document.getElementById("powLines").innerHTML = burstLines(18, 300, 500, R);
+  ["bl1", "bl2", "bl3"].forEach((id) => (document.getElementById(id).innerHTML = burstLines(10, 220, 450, R)));
+  const stripT = document.getElementById("stripT");
+  stripT.innerHTML = "NINGUNO ME DIJO NADA".split("").map((ch, i) => `<span class="ch h" id="ch${i}">${ch === " " ? "&nbsp;" : ch}</span>`).join("");
+
+  // desgarros: dos mitades con borde dentado y alma blanca
+  function tearSetup(id, faceCSS, seed) {
+    const r = rng(seed), pts = [];
+    const n = 22;
+    for (let i = 0; i <= n; i++) pts.push([(i / n) * 100, 48 + (i / n) * 6 + (r() - 0.5) * 7]);
+    const line = pts.map((p) => `${p[0].toFixed(1)}% ${p[1].toFixed(1)}%`);
+    const lineEdge = pts.map((p) => `${p[0].toFixed(1)}% ${(p[1] + 0.9 + r() * 0.8).toFixed(1)}%`);
+    const top = (l) => `polygon(0% 0%, 100% 0%, ${l.slice().reverse().join(", ")})`;
+    const lineB = pts.map((p) => `${p[0].toFixed(1)}% ${(p[1] - 0.9 - r() * 0.8).toFixed(1)}%`);
+    const bot = (l) => `polygon(${l.join(", ")}, 100% 100%, 0% 100%)`;
+    const el = document.getElementById(id);
+    el.innerHTML = `<div class="half top"><div class="edge" style="clip-path:${top(lineEdge)}"></div><div class="face" style="clip-path:${top(line)};${faceCSS}"></div></div>` +
+      `<div class="half bot"><div class="edge" style="clip-path:${bot(lineB)}"></div><div class="face" style="clip-path:${bot(line)};${faceCSS}"></div></div>`;
+  }
+  const raysAt = (deg) => `background:var(--cream)`; // la cara se completa abajo con una copia de rayos
+  tearSetup("tear1", "background:var(--cream)", 11);
+  tearSetup("tear2", "background:var(--cream)", 23);
+  document.querySelectorAll("#tear1 .face").forEach((f) => (f.innerHTML = '<div class="rays tr" style="transform:rotate(18deg)"></div><div class="sun"></div>'));
+  document.querySelectorAll("#tear2 .face").forEach((f) => (f.innerHTML = '<div class="bigdots"></div>'));
+
+  // ---------- línea de tiempo ----------
+  const raw = gsap.timeline({ paused: true });
+  const DUR = 23.2, STEP = 1 / 12; // stop-motion a 12 fps
+  // Canción a ~114.8 BPM: primer golpe 0.093 s, negra 0.5224 s. Los tiempos de abajo se escribieron
+  // en una grilla aproximada y se remapean a los cortes reales de la canción (M) y a semicorcheas (q).
+  const BP = 0.52245, B0 = 0.0929;
+  const K = [[0,0],[0.5,0.1],[1.8,1.62],[2.0,1.70],[3.7,3.75],[6.6,6.62],[8.0,7.93],[10.6,10.54],[11.9,11.85],[14.6,14.72],[16.2,16.29],[18.0,17.86],[18.68,18.38],[18.7,18.40],[20.4,20.47],[23.2,23.2]];
+  function M(t) { for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [a, A] = K[i - 1], [b, B] = K[i]; return A + ((t - a) * (B - A)) / (b - a); } return t; }
+  const q = (t) => Math.max(0, B0 + Math.round((t - B0) / (BP / 4)) * (BP / 4));
+  const mp = (t) => (typeof t === "number" ? M(t) : t);
+  const tl = { set: (a, b, t) => raw.set(a, b, mp(t)), to: (a, b, t) => raw.to(a, b, mp(t)), fromTo: (a, b, c, t) => raw.fromTo(a, b, c, mp(t)) };
+
+  function scene(id, t0, t1) { tl.set("#" + id, { autoAlpha: 1 }, t0); tl.set("#" + id, { autoAlpha: 0 }, t1); }
+  function boil(sel, t0, t1, amp, seed) {
+    const r = rng(seed);
+    document.querySelectorAll(sel).forEach((el) => {
+      for (let t = t0; t < t1; t += STEP) tl.set(el, { x: (r() - 0.5) * 4 * amp, y: (r() - 0.5) * 4 * amp, rotation: (r() - 0.5) * 2.4 * amp }, t);
+    });
+  }
+  // estampado: aparece grande y torcido, cae en 3 cuadros de stop-motion
+  function stamp(sel, t, o = {}) {
+    const rot = o.rot != null ? o.rot : (R() - 0.5) * 10;
+    const u = q(M(t));
+    raw.set(sel, { autoAlpha: 1, scale: o.from || 2.1, rotation: rot * 2.5, transformOrigin: "50% 50%" }, u);
+    raw.to(sel, { scale: 1, rotation: rot, duration: 0.125, ease: "steps(3)" }, u);
+  }
+  function popOff(sel, t) { tl.to(sel, { scale: 0, rotation: "+=25", duration: 0.125, ease: "steps(3)" }, t); tl.set(sel, { autoAlpha: 0 }, t + 0.13); }
+  function shake(sel, t, amp = 30, n = 6) {
+    for (let i = 0; i < n; i++) tl.set(sel, { x: (i % 2 ? -1 : 1) * amp * (1 - i / n), y: (i % 3 - 1) * amp * 0.6 * (1 - i / n) }, t + i * STEP * 0.5);
+    tl.set(sel, { x: 0, y: 0 }, t + n * STEP * 0.5);
+  }
+  function slideIn(id, t, from) { tl.fromTo("#" + id, from, { xPercent: 0, yPercent: 0, duration: 0.17, ease: "steps(4)", immediateRender: false }, t); }
+  function tear(id, t, outRot) {
+    tl.set("#" + id, { autoAlpha: 1 }, t);
+    tl.to(`#${id} .top`, { y: -1250, rotation: -outRot, duration: 0.42, ease: "steps(6)" }, t + 0.04);
+    tl.to(`#${id} .bot`, { y: 1250, rotation: outRot, duration: 0.42, ease: "steps(6)" }, t + 0.04);
+    tl.set("#" + id, { autoAlpha: 0 }, t + 0.5);
+  }
+
+  // escenas visibles
+  scene("s1", 0, 1.8); scene("s2", 1.8, 3.88); scene("s3", 3.7, 8.0); scene("s5", 8.0, 10.6);
+  scene("s6", 10.6, 12.08); scene("s7", 11.9, 14.6); scene("s8", 14.6, 16.38); scene("s9", 16.2, 18.7);
+  scene("s10", 18.7, 20.4); scene("s11", 20.4, DUR + 0.01);
+  boil("#s1 .bo, #s2 .bo", 0, 3.9, 1, 3); boil("#s3 .bo", 3.7, 8, 1, 5); boil("#s5 .bo", 8, 10.6, 1, 7);
+  boil("#s6 .bo", 10.6, 12.1, 1, 9); boil("#s8 .bo, #s9 .bo", 14.6, 18.7, 1, 13); boil("#s10 .bo", 18.7, 20.4, 1, 15);
+  // grano que "hierve"
+  const rg = rng(99);
+  for (let t = 0; t < DUR; t += STEP) tl.set("#grain", { x: Math.round((rg() - 0.5) * 180), y: Math.round((rg() - 0.5) * 180) }, t);
+
+  // 1 · rayos, ¡EY!, desgarro
+  tl.fromTo("#rays1", { rotation: 0 }, { rotation: 18, duration: 1.8, ease: "none" }, 0);
+  tl.fromTo("#sun1", { scale: 1 }, { scale: 1.06, duration: 0.25, yoyo: true, repeat: 1, ease: "steps(2)" }, 0);
+  tl.to("#sun1", { scale: 0.4, autoAlpha: 0, duration: 0.125, ease: "steps(2)" }, 0.5);
+  stamp("#ey", 0.5, { from: 3, rot: -6 });
+  tl.set("#eyLines", { autoAlpha: 1, scale: 0.6 }, 0.5);
+  tl.to("#eyLines", { scale: 1.25, duration: 0.25, ease: "steps(3)" }, 0.5);
+  tl.set("#eyLines", { autoAlpha: 0 }, 0.76);
+  shake("#s1", 0.5, 34);
+  tl.to("#ey", { scale: 1.08, duration: 0.5, ease: "steps(4)", yoyo: true, repeat: 1 }, 0.75);
+  tear("tear1", 1.8, 9);
+
+  // 2 · sí, sí, todos saben quién soy
+  [["#w2a", 2.0], ["#w2b", 2.22], ["#w2c", 2.45], ["#w2d", 2.68], ["#w2e", 2.92]].forEach(([s, t]) => stamp(s, t));
+  tl.set("#soy", { autoAlpha: 1 }, 3.12);
+  tl.fromTo("#soy", { scale: 2.4, rotation: 10 }, { scale: 1, rotation: -3, duration: 0.125, ease: "steps(3)", immediateRender: false }, 3.12);
+  tl.fromTo("#soyT", { x: -60, y: 30 }, { x: -16, y: 10, duration: 0.25, ease: "steps(3)", immediateRender: false }, 3.12);
+  tl.fromTo("#soyP", { x: 60, y: -30 }, { x: 16, y: -10, duration: 0.25, ease: "steps(3)", immediateRender: false }, 3.12);
+  shake("#s2", 3.15, 22);
+  tl.set("#ticket", { autoAlpha: 1 }, 3.38);
+  tl.fromTo("#ticket", { x: 1000, rotation: 20 }, { x: 0, rotation: 0, duration: 0.17, ease: "steps(4)", immediateRender: false }, 3.38);
+
+  // 3 · grupito y mirada (la hoja rosa entra desde abajo)
+  slideIn("s3", 3.7, { yPercent: 100 });
+  [["#g1", 3.78], ["#g2", 3.9], ["#g3", 4.02]].forEach(([s, t]) => stamp(s, t, { from: 1.8 }));
+  // baile en fila (cuadro a cuadro)
+  ["#g1", "#g2", "#g3"].forEach((s, i) => {
+    for (let t = 4.2, k = 0; t < 5.58; t += 0.25, k++) tl.set(s, { y: (k + i) % 2 ? -34 : 6, rotation: (k + i) % 2 ? -9 : 7 }, t);
+    tl.set(s, { y: 0, rotation: 0 }, 5.6);
+    for (let t = 5.62, k = 0; t < 5.95; t += STEP / 2, k++) tl.set(s, { x: k % 2 ? -6 : 6 }, t); // temblor ante la mirada
+    tl.set(s, { x: 0 }, 5.96);
+    for (let t = 6.7, k = 0; t < 7.95; t += 0.25, k++) tl.set(s, { y: (k + i) % 2 ? -20 : 0, rotation: (k + i) % 2 ? -5 : 4 }, t);
+  });
+  [["#w3a", 3.76], ["#w3b", 3.92], ["#w3c", 4.06], ["#w3d", 4.18], ["#w3e", 4.36]].forEach(([s, t]) => stamp(s, t));
+  ["#w3a", "#w3b", "#w3c", "#w3d", "#w3e"].forEach((s, i) => popOff(s, 4.92 + i * 0.02));
+  [["#w3f", 5.06], ["#w3g", 5.22], ["#w3h", 5.42], ["#w3i", 5.6]].forEach(([s, t]) => stamp(s, t, s === "#w3i" ? { from: 2.6, rot: -4 } : {}));
+  tl.fromTo("#eyes3", { y: 760 }, { y: 0, duration: 0.25, ease: "steps(3)", immediateRender: true }, 5.58);
+  tl.fromTo("#eyes3 .pupil", { x: 40, y: 30 }, { x: 0, y: -38, duration: 0.17, ease: "steps(2)", immediateRender: true }, 5.75);
+  tl.to("#eyes3 .pupil", { x: 34, duration: 0.17, ease: "steps(2)" }, 6.1);
+  tl.to("#eyes3 .pupil", { x: -30, duration: 0.17, ease: "steps(2)" }, 6.35);
+  // 4 · globos vacíos que revientan + tira escrita
+  ["#w3f", "#w3g", "#w3h", "#w3i"].forEach((s, i) => popOff(s, 6.58 + i * 0.02));
+  tl.to("#eyes3", { y: 760, duration: 0.17, ease: "steps(3)" }, 6.6);
+  [["#b1", 6.7], ["#b2", 6.84], ["#b3", 6.98]].forEach(([s, t]) => stamp(s, t, { from: 0.2, rot: 0 }));
+  [["#b1", "#bl1", 7.2], ["#b2", "#bl2", 7.35], ["#b3", "#bl3", 7.5]].forEach(([b, l, t]) => {
+    tl.to(b, { scale: 1.35, duration: 0.06, ease: "steps(1)" }, t);
+    tl.set(b, { autoAlpha: 0 }, t + 0.07);
+    tl.set(l, { autoAlpha: 1, scale: 0.5 }, t + 0.06);
+    tl.to(l, { scale: 1.15, duration: 0.17, ease: "steps(2)" }, t + 0.06);
+    tl.set(l, { autoAlpha: 0 }, t + 0.25);
+  });
+  tl.set("#strip", { autoAlpha: 1, rotation: -3 }, 6.62);
+  tl.fromTo("#strip", { x: -1200 }, { x: 0, duration: 0.17, ease: "steps(4)", immediateRender: false }, 6.62);
+  const nCh = "NINGUNO ME DIJO NADA".length;
+  for (let i = 0; i < nCh; i++) tl.set("#ch" + i, { autoAlpha: 1 }, 6.78 + i * 0.05);
+  tl.to("#strip", { rotation: 2, duration: 0.25, ease: "steps(2)" }, 7.75);
+
+  // 5 · pesa y banana
+  tl.set("#pesa", { autoAlpha: 1 }, 8.0);
+  tl.fromTo("#pesa", { y: -1100, rotation: -12 }, { y: 0, rotation: -3, duration: 0.2, ease: "steps(3)", immediateRender: false }, 8.0);
+  shake("#s5", 8.2, 36);
+  [["#w5a", 8.08], ["#w5b", 8.24], ["#w5c", 8.4], ["#w5d", 8.6], ["#w5e", 8.8], ["#w5f", 9.2], ["#w5g", 9.36], ["#w5h", 9.7], ["#w5i", 9.85]].forEach(([s, t]) => stamp(s, t));
+  tl.set("#banana", { autoAlpha: 1 }, 9.85);
+  tl.fromTo("#banana", { x: 700, y: -500, rotation: 40 }, { keyframes: [
+    { x: 300, y: 0, rotation: 20, duration: 0.17 }, { x: 160, y: -220, rotation: 0, duration: 0.17 },
+    { x: 60, y: 0, rotation: -10, duration: 0.17 }, { x: 20, y: -70, rotation: -4, duration: 0.12 }, { x: 0, y: 0, rotation: -6, duration: 0.12 } ], ease: "steps(2)", immediateRender: false }, 9.85);
+
+  // 6 · PERO NO DIJERON NADA (azul, corte duro)
+  [["#w6a", 10.64], ["#w6b", 10.9], ["#w6c", 11.15], ["#w6d", 11.45]].forEach(([s, t]) => stamp(s, t, { from: 1.7, rot: 0 }));
+  shake("#s6", 11.45, 44, 8);
+
+  // 7 · turquesa, tiras y primer plano de los ojos
+  slideIn("s7", 11.9, { xPercent: 100 });
+  [["#t1", 11.98, -1], ["#t2", 12.38, 1], ["#t3", 12.95, -1], ["#t4", 13.32, 1]].forEach(([s, t, d]) => {
+    tl.set(s, { autoAlpha: 1 }, t);
+    tl.fromTo(s, { x: d * 1200 }, { x: 0, duration: 0.17, ease: "steps(4)", immediateRender: false }, t);
+  });
+  tl.fromTo("#eyes7", { y: 800 }, { y: 0, duration: 0.25, ease: "steps(3)", immediateRender: true }, 13.5);
+  tl.fromTo("#eyes7 .pupil", { x: 0, y: 40 }, { x: -40, y: -30, duration: 0.17, ease: "steps(2)", immediateRender: true }, 13.75);
+  tl.to("#eyes7 .pupil", { x: 40, duration: 0.17, ease: "steps(2)" }, 14.05);
+  tl.to("#eyes7 .pupil", { x: 0, y: 10, scale: 1.15, transformOrigin: "50% 50%", duration: 0.17, ease: "steps(2)" }, 14.3);
+
+  // 8 · naranja, letras apiladas y cinta sobre NADA
+  [["#w8a", 14.62], ["#w8b", 14.8], ["#w8c", 15.1], ["#w8d", 15.45]].forEach(([s, t]) => stamp(s, t, { from: 1.6, rot: 0 }));
+  tl.set("#tape", { autoAlpha: 1 }, 15.8);
+  tl.fromTo("#tape", { x: -1200 }, { x: 0, duration: 0.17, ease: "steps(3)", immediateRender: false }, 15.8);
+
+  // 9 · quizás algún día me rompan la cara + ¡POW!
+  slideIn("s9", 16.2, { yPercent: -100 });
+  [["#w9a", 16.3], ["#w9b", 16.72], ["#w9c", 16.92], ["#w9d", 17.3], ["#w9e", 17.46], ["#w9f", 17.82], ["#w9g", 17.98]].forEach(([s, t]) => stamp(s, t));
+  tl.set("#glove", { autoAlpha: 1 }, 17.96);
+  tl.fromTo("#glove", { x: 1100, rotation: 10, scale: 1.3 }, { x: 0, rotation: -8, scale: 1, duration: 0.06, ease: "steps(2)", immediateRender: false }, 17.96);
+  tl.to("#glove", { x: 30, rotation: -4, duration: 0.25, ease: "steps(3)" }, 18.05);
+  stamp("#pow", 18.02, { from: 0.3, rot: -10 });
+  tl.set("#powLines", { autoAlpha: 1, scale: 0.6 }, 18.02);
+  tl.to("#powLines", { scale: 1.3, duration: 0.25, ease: "steps(3)" }, 18.02);
+  tl.set("#powLines", { autoAlpha: 0 }, 18.3);
+  shake("#s9", 18.02, 48, 10);
+  tear("tear2", 18.68, 12);
+
+  // 10 · PERO NO DIJERON NADA (rosa)
+  [["#w10a", 19.15], ["#w10b", 19.4], ["#w10c", 19.65], ["#w10d", 19.95]].forEach(([s, t]) => stamp(s, t, { from: 1.7, rot: 0 }));
+  shake("#s10", 19.95, 44, 8);
+
+  // 11 · vinilo, palabras que se iluminan, vuelta a los rayos
+  tl.set("#rays2", { autoAlpha: 0, rotation: 12 }, 20.4);
+  tl.set("#sun2", { autoAlpha: 0 }, 20.4);
+  tl.fromTo("#vinyl", { y: 1300 }, { y: 0, duration: 0.17, ease: "steps(4)", immediateRender: false }, 20.4);
+  tl.fromTo("#spin", { rotation: 0 }, { rotation: -70, duration: 0.3, ease: "steps(4)", immediateRender: false }, 20.42);
+  tl.to("#spin", { rotation: 900, duration: 2.5, ease: "none" }, 20.72);
+  [["#f1", 20.85, C.orange], ["#f2", 21.3, C.pink], ["#f3", 21.8, C.turq]].forEach(([s, t, c]) => {
+    tl.set(s, { color: c, scale: 1.25, textShadow: `0 0 0 ${C.ink}, 0 0 40px ${C.mustard}` }, t);
+    tl.to(s, { scale: 1, duration: 0.125, ease: "steps(2)" }, t + 0.02);
+  });
+  tl.to("#fin", { autoAlpha: 0, y: 60, duration: 0.25, ease: "steps(3)" }, 22.45);
+  tl.to("#vinyl", { scale: 380 / 860, duration: 0.42, ease: "steps(5)" }, 22.4);
+  tl.set("#rays2", { autoAlpha: 1 }, 22.55);
+  tl.to("#rays2", { rotation: 20, duration: 0.65, ease: "none" }, 22.55);
+  tl.set("#sun2", { autoAlpha: 1 }, 22.85);
+  tl.set("#vinyl", { autoAlpha: 0 }, 22.85);
+
+  // ---------- edición extra, en el pulso ----------
+  // zoom de golpe en cada negra
+  for (let b = B0; b < 22.3; b += BP) {
+    raw.set("#stage", { scale: b < 20.4 ? 1.05 : 1.025, transformOrigin: "50% 50%" }, b);
+    raw.to("#stage", { scale: 1, duration: 0.2, ease: "steps(3)" }, b + 0.001);
+  }
+  // cuadro de flash de papel en cada corte
+  const cuts = [1.70, 3.75, 6.62, 10.54, 11.85, 16.29, 18.40, 20.47];
+  const fc = [C.mustard, C.pink, C.turq, C.orange, C.cream, C.mustard, C.pink, C.turq];
+  cuts.forEach((t, i) => { raw.set("#flash", { autoAlpha: 1, backgroundColor: fc[i] }, t); raw.set("#flash", { autoAlpha: 0 }, t + 0.05); });
+  // barrido de tiras de color que tapa el corte
+  [7.93, 14.72].forEach((t) => {
+    raw.set("#swipe", { autoAlpha: 1 }, t - 0.15);
+    raw.fromTo("#swipe .sw", { x: -2700 }, { x: 2700, duration: 0.3, ease: "steps(6)", stagger: 0.02, immediateRender: false }, t - 0.15);
+    raw.set("#swipe", { autoAlpha: 0 }, t + 0.2);
+  });
+  // estrellitas recortadas que saltan en los bordes con cada golpe
+  const fx = document.getElementById("fx"), sc = [C.mustard, C.pink, C.turq, C.orange, C.blue, C.cream], rs = rng(2024);
+  for (let i = 0; i < 6; i++) {
+    const d = document.createElement("div");
+    d.className = "stk h"; d.id = "st" + i; d.style.cssText = "left:0;top:0;width:130px;height:130px";
+    const svg = `<svg viewBox="0 0 200 200"><polygon points="${star(5, 96, 42, 100, 104, rs)}" fill="${sc[i]}" stroke="${C.ink}" stroke-width="9" stroke-linejoin="round"/></svg>`;
+    d.innerHTML = `<div class="sh" aria-hidden="true" data-layout-ignore>${svg}</div><div class="fg">${svg}</div>`;
+    fx.appendChild(d);
+  }
+  let k = 0;
+  for (let b = B0 + BP * 4; b < 20.4; b += BP, k++) {
+    if (cuts.some((c) => Math.abs(c - b) < 0.1)) continue;
+    const id = "#st" + (k % 6), left = rs() < 0.5;
+    raw.set(id, { autoAlpha: 1, x: left ? 10 + rs() * 50 : 890 + rs() * 50, y: 240 + rs() * 1450, scale: 1.6, rotation: rs() * 90 }, b);
+    raw.to(id, { scale: 1, rotation: "+=20", duration: 0.13, ease: "steps(2)" }, b);
+    raw.set(id, { autoAlpha: 0 }, b + 0.33);
+  }
+
+  raw.set({}, {}, DUR);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = raw;
+})();
+</script>
+</body>
+</html>

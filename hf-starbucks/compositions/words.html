@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: var(--font-display); color: var(--color-ink); }
+    .wd { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: flex; align-items: center; justify-content: center; }
+    .wd span { font-size: 230px; font-weight: 900; letter-spacing: -10px; text-transform: uppercase; }
+    #wd2 { background: var(--color-accent); }
+    #wd4 { background: var(--color-accent); }
+    #wd5 span { color: var(--color-glow); }
+  </style>
+  <div id="root" data-composition-id="words" data-width="1920" data-height="1080">
+    <div id="wd1" class="wd clip" data-start="0" data-duration="0.5"><span id="wd1t">Espresso.</span></div>
+    <div id="wd2" class="wd clip" data-start="0.5" data-duration="0.5"><span id="wd2t">Latte.</span></div>
+    <div id="wd3" class="wd clip" data-start="1" data-duration="0.5"><span id="wd3t">Cold brew.</span></div>
+    <div id="wd4" class="wd clip" data-start="1.5" data-duration="0.5"><span id="wd4t">Frappuccino.</span></div>
+    <div id="wd5" class="wd clip" data-start="2" data-duration="0.5"><span id="wd5t">Tu momento.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    [1, 2, 3, 4, 5].forEach((n, i) => {
+      tl.fromTo(`#wd${n}t`, { scale: 1.35, filter: "blur(18px)", opacity: 0.2 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.16, ease: "power4.out" }, i * 0.5);
+      tl.fromTo(`#wd${n}t`, { x: 0 }, { x: i % 2 ? -40 : 40, duration: 0.34, ease: "none" }, i * 0.5 + 0.16);
+    });
+    window.__timelines["words"] = tl;
+  </script>
+</template>
