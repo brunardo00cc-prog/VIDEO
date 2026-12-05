@@ -84,6 +84,7 @@
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="23.2" data-width="1080" data-height="1920">
 
+  <div id="stage" class="abs" style="inset:0">
   <!-- 1 · ¡EY! -->
   <div id="s1" class="sc">
     <div class="paper" style="background:var(--cream)"></div>
@@ -224,40 +225,51 @@
     </div>
   </div>
 
+  </div>
   <div id="tear1" class="tear"></div>
   <div id="tear2" class="tear"></div>
 
+  <div id="fx" class="abs" style="inset:0"></div>
+  <div id="swipe" class="abs h" style="inset:0;overflow:hidden">
+    <div class="abs sw" style="left:-700px;top:-500px;width:2500px;height:1000px;background:var(--orange);transform:rotate(-18deg)"></div>
+    <div class="abs sw" style="left:-700px;top:450px;width:2500px;height:1000px;background:var(--pink);transform:rotate(-18deg)"></div>
+    <div class="abs sw" style="left:-700px;top:1400px;width:2500px;height:1000px;background:var(--turq);transform:rotate(-18deg)"></div>
+    <div class="dots"></div>
+  </div>
+  <div id="flash" class="abs h" style="inset:0"><div class="dots"></div></div>
   <div id="fiber"></div>
   <div id="grain"></div>
   <div id="vig"></div>
 
   <!-- Canción: «No Dijeron Nada» (Oscu), 0:48.4–1:11.6 -->
-  <!--SONG-->
+  <audio id="song" class="clip" src="assets/audio/song.mp3" data-start="0" data-duration="23.2" data-volume="1" data-track-index="2"></audio>
 
   <!-- Efectos de papel (sintetizados con código) -->
-  <audio id="x01" class="clip" src="assets/audio/sello.mp3" data-start="0.5" data-duration="0.3" data-volume="0.6" data-track-index="3"></audio>
-  <audio id="x02" class="clip" src="assets/audio/pop.mp3" data-start="0.52" data-duration="0.2" data-volume="0.5" data-track-index="4"></audio>
-  <audio id="x03" class="clip" src="assets/audio/rasgado.mp3" data-start="1.78" data-duration="0.5" data-volume="0.6" data-track-index="3"></audio>
-  <audio id="x04" class="clip" src="assets/audio/sello.mp3" data-start="3.15" data-duration="0.3" data-volume="0.55" data-track-index="3"></audio>
-  <audio id="x05" class="clip" src="assets/audio/pop.mp3" data-start="3.4" data-duration="0.2" data-volume="0.4" data-track-index="4"></audio>
-  <audio id="x06" class="clip" src="assets/audio/pop.mp3" data-start="3.78" data-duration="0.2" data-volume="0.35" data-track-index="3"></audio>
-  <audio id="x07" class="clip" src="assets/audio/pop.mp3" data-start="3.9" data-duration="0.2" data-volume="0.35" data-track-index="4"></audio>
-  <audio id="x08" class="clip" src="assets/audio/pop.mp3" data-start="4.02" data-duration="0.2" data-volume="0.35" data-track-index="3"></audio>
-  <audio id="x09" class="clip" src="assets/audio/boing.mp3" data-start="5.6" data-duration="0.7" data-volume="0.45" data-track-index="4"></audio>
-  <audio id="x10" class="clip" src="assets/audio/rasgado.mp3" data-start="6.62" data-duration="0.5" data-volume="0.35" data-track-index="3"></audio>
-  <audio id="x11" class="clip" src="assets/audio/pop.mp3" data-start="7.2" data-duration="0.2" data-volume="0.5" data-track-index="4"></audio>
-  <audio id="x12" class="clip" src="assets/audio/pop.mp3" data-start="7.35" data-duration="0.2" data-volume="0.5" data-track-index="3"></audio>
-  <audio id="x13" class="clip" src="assets/audio/pop.mp3" data-start="7.5" data-duration="0.2" data-volume="0.5" data-track-index="4"></audio>
-  <audio id="x14" class="clip" src="assets/audio/golpe.mp3" data-start="8.2" data-duration="0.6" data-volume="0.7" data-track-index="3"></audio>
-  <audio id="x15" class="clip" src="assets/audio/boing.mp3" data-start="9.85" data-duration="0.7" data-volume="0.5" data-track-index="4"></audio>
-  <audio id="x16" class="clip" src="assets/audio/golpe.mp3" data-start="11.45" data-duration="0.6" data-volume="0.6" data-track-index="3"></audio>
-  <audio id="x17" class="clip" src="assets/audio/rasgado.mp3" data-start="11.9" data-duration="0.5" data-volume="0.35" data-track-index="4"></audio>
-  <audio id="x18" class="clip" src="assets/audio/boing.mp3" data-start="13.5" data-duration="0.7" data-volume="0.4" data-track-index="3"></audio>
-  <audio id="x19" class="clip" src="assets/audio/rasgado.mp3" data-start="15.8" data-duration="0.5" data-volume="0.5" data-track-index="4"></audio>
-  <audio id="x20" class="clip" src="assets/audio/pow.mp3" data-start="18.0" data-duration="0.8" data-volume="0.75" data-track-index="3"></audio>
-  <audio id="x21" class="clip" src="assets/audio/rasgado.mp3" data-start="18.68" data-duration="0.5" data-volume="0.6" data-track-index="4"></audio>
-  <audio id="x22" class="clip" src="assets/audio/golpe.mp3" data-start="19.95" data-duration="0.6" data-volume="0.6" data-track-index="3"></audio>
-  <audio id="x23" class="clip" src="assets/audio/scratch.mp3" data-start="20.42" data-duration="0.6" data-volume="0.55" data-track-index="4"></audio>
+  <audio id="x01" class="clip" src="assets/audio/sello.mp3" data-start="0.100" data-duration="0.3" data-volume="0.6" data-track-index="3"></audio>
+  <audio id="x02" class="clip" src="assets/audio/pop.mp3" data-start="0.123" data-duration="0.2" data-volume="0.5" data-track-index="4"></audio>
+  <audio id="x03" class="clip" src="assets/audio/rasgado.mp3" data-start="1.597" data-duration="0.5" data-volume="0.6" data-track-index="3"></audio>
+  <audio id="x04" class="clip" src="assets/audio/sello.mp3" data-start="3.087" data-duration="0.3" data-volume="0.55" data-track-index="3"></audio>
+  <audio id="x05" class="clip" src="assets/audio/pop.mp3" data-start="3.388" data-duration="0.2" data-volume="0.4" data-track-index="4"></audio>
+  <audio id="x06" class="clip" src="assets/audio/pop.mp3" data-start="3.829" data-duration="0.2" data-volume="0.35" data-track-index="3"></audio>
+  <audio id="x07" class="clip" src="assets/audio/pop.mp3" data-start="3.948" data-duration="0.2" data-volume="0.35" data-track-index="4"></audio>
+  <audio id="x08" class="clip" src="assets/audio/pop.mp3" data-start="4.067" data-duration="0.2" data-volume="0.35" data-track-index="3"></audio>
+  <audio id="x09" class="clip" src="assets/audio/boing.mp3" data-start="5.630" data-duration="0.7" data-volume="0.45" data-track-index="4"></audio>
+  <audio id="x10" class="clip" src="assets/audio/rasgado.mp3" data-start="6.639" data-duration="0.5" data-volume="0.35" data-track-index="3"></audio>
+  <audio id="x11" class="clip" src="assets/audio/pop.mp3" data-start="7.181" data-duration="0.2" data-volume="0.5" data-track-index="4"></audio>
+  <audio id="x12" class="clip" src="assets/audio/pop.mp3" data-start="7.322" data-duration="0.2" data-volume="0.5" data-track-index="3"></audio>
+  <audio id="x13" class="clip" src="assets/audio/pop.mp3" data-start="7.462" data-duration="0.2" data-volume="0.5" data-track-index="4"></audio>
+  <audio id="x14" class="clip" src="assets/audio/golpe.mp3" data-start="8.131" data-duration="0.6" data-volume="0.7" data-track-index="3"></audio>
+  <audio id="x15" class="clip" src="assets/audio/boing.mp3" data-start="9.787" data-duration="0.7" data-volume="0.5" data-track-index="4"></audio>
+  <audio id="x16" class="clip" src="assets/audio/golpe.mp3" data-start="11.397" data-duration="0.6" data-volume="0.6" data-track-index="3"></audio>
+  <audio id="x17" class="clip" src="assets/audio/rasgado.mp3" data-start="11.850" data-duration="0.5" data-volume="0.35" data-track-index="4"></audio>
+  <audio id="x18" class="clip" src="assets/audio/boing.mp3" data-start="13.551" data-duration="0.7" data-volume="0.4" data-track-index="3"></audio>
+  <audio id="x19" class="clip" src="assets/audio/rasgado.mp3" data-start="15.898" data-duration="0.5" data-volume="0.5" data-track-index="4"></audio>
+  <audio id="x20" class="clip" src="assets/audio/pow.mp3" data-start="17.860" data-duration="0.8" data-volume="0.75" data-track-index="3"></audio>
+  <audio id="x21" class="clip" src="assets/audio/rasgado.mp3" data-start="18.380" data-duration="0.5" data-volume="0.6" data-track-index="4"></audio>
+  <audio id="x22" class="clip" src="assets/audio/golpe.mp3" data-start="19.922" data-duration="0.6" data-volume="0.6" data-track-index="3"></audio>
+  <audio id="x23" class="clip" src="assets/audio/scratch.mp3" data-start="20.490" data-duration="0.6" data-volume="0.55" data-track-index="4"></audio>
+  <audio id="x24" class="clip" src="assets/audio/rasgado.mp3" data-start="7.78" data-duration="0.5" data-volume="0.45" data-track-index="5"></audio>
+  <audio id="x25" class="clip" src="assets/audio/rasgado.mp3" data-start="14.57" data-duration="0.5" data-volume="0.45" data-track-index="5"></audio>
 </div>
 
 <script>
@@ -329,8 +341,16 @@
   document.querySelectorAll("#tear2 .face").forEach((f) => (f.innerHTML = '<div class="bigdots"></div>'));
 
   // ---------- línea de tiempo ----------
-  const tl = gsap.timeline({ paused: true });
+  const raw = gsap.timeline({ paused: true });
   const DUR = 23.2, STEP = 1 / 12; // stop-motion a 12 fps
+  // Canción a ~114.8 BPM: primer golpe 0.093 s, negra 0.5224 s. Los tiempos de abajo se escribieron
+  // en una grilla aproximada y se remapean a los cortes reales de la canción (M) y a semicorcheas (q).
+  const BP = 0.52245, B0 = 0.0929;
+  const K = [[0,0],[0.5,0.1],[1.8,1.62],[2.0,1.70],[3.7,3.75],[6.6,6.62],[8.0,7.93],[10.6,10.54],[11.9,11.85],[14.6,14.72],[16.2,16.29],[18.0,17.86],[18.68,18.38],[18.7,18.40],[20.4,20.47],[23.2,23.2]];
+  function M(t) { for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [a, A] = K[i - 1], [b, B] = K[i]; return A + ((t - a) * (B - A)) / (b - a); } return t; }
+  const q = (t) => Math.max(0, B0 + Math.round((t - B0) / (BP / 4)) * (BP / 4));
+  const mp = (t) => (typeof t === "number" ? M(t) : t);
+  const tl = { set: (a, b, t) => raw.set(a, b, mp(t)), to: (a, b, t) => raw.to(a, b, mp(t)), fromTo: (a, b, c, t) => raw.fromTo(a, b, c, mp(t)) };
 
   function scene(id, t0, t1) { tl.set("#" + id, { autoAlpha: 1 }, t0); tl.set("#" + id, { autoAlpha: 0 }, t1); }
   function boil(sel, t0, t1, amp, seed) {
@@ -342,8 +362,9 @@
   // estampado: aparece grande y torcido, cae en 3 cuadros de stop-motion
   function stamp(sel, t, o = {}) {
     const rot = o.rot != null ? o.rot : (R() - 0.5) * 10;
-    tl.set(sel, { autoAlpha: 1, scale: o.from || 2.1, rotation: rot * 2.5, transformOrigin: "50% 50%" }, t);
-    tl.to(sel, { scale: 1, rotation: rot, duration: 0.125, ease: "steps(3)" }, t);
+    const u = q(M(t));
+    raw.set(sel, { autoAlpha: 1, scale: o.from || 2.1, rotation: rot * 2.5, transformOrigin: "50% 50%" }, u);
+    raw.to(sel, { scale: 1, rotation: rot, duration: 0.125, ease: "steps(3)" }, u);
   }
   function popOff(sel, t) { tl.to(sel, { scale: 0, rotation: "+=25", duration: 0.125, ease: "steps(3)" }, t); tl.set(sel, { autoAlpha: 0 }, t + 0.13); }
   function shake(sel, t, amp = 30, n = 6) {
@@ -489,9 +510,43 @@
   tl.set("#sun2", { autoAlpha: 1 }, 22.85);
   tl.set("#vinyl", { autoAlpha: 0 }, 22.85);
 
-  tl.set({}, {}, DUR);
+  // ---------- edición extra, en el pulso ----------
+  // zoom de golpe en cada negra
+  for (let b = B0; b < 22.3; b += BP) {
+    raw.set("#stage", { scale: b < 20.4 ? 1.05 : 1.025, transformOrigin: "50% 50%" }, b);
+    raw.to("#stage", { scale: 1, duration: 0.2, ease: "steps(3)" }, b + 0.001);
+  }
+  // cuadro de flash de papel en cada corte
+  const cuts = [1.70, 3.75, 6.62, 10.54, 11.85, 16.29, 18.40, 20.47];
+  const fc = [C.mustard, C.pink, C.turq, C.orange, C.cream, C.mustard, C.pink, C.turq];
+  cuts.forEach((t, i) => { raw.set("#flash", { autoAlpha: 1, backgroundColor: fc[i] }, t); raw.set("#flash", { autoAlpha: 0 }, t + 0.05); });
+  // barrido de tiras de color que tapa el corte
+  [7.93, 14.72].forEach((t) => {
+    raw.set("#swipe", { autoAlpha: 1 }, t - 0.15);
+    raw.fromTo("#swipe .sw", { x: -2700 }, { x: 2700, duration: 0.3, ease: "steps(6)", stagger: 0.02, immediateRender: false }, t - 0.15);
+    raw.set("#swipe", { autoAlpha: 0 }, t + 0.2);
+  });
+  // estrellitas recortadas que saltan en los bordes con cada golpe
+  const fx = document.getElementById("fx"), sc = [C.mustard, C.pink, C.turq, C.orange, C.blue, C.cream], rs = rng(2024);
+  for (let i = 0; i < 6; i++) {
+    const d = document.createElement("div");
+    d.className = "stk h"; d.id = "st" + i; d.style.cssText = "left:0;top:0;width:130px;height:130px";
+    const svg = `<svg viewBox="0 0 200 200"><polygon points="${star(5, 96, 42, 100, 104, rs)}" fill="${sc[i]}" stroke="${C.ink}" stroke-width="9" stroke-linejoin="round"/></svg>`;
+    d.innerHTML = `<div class="sh" aria-hidden="true" data-layout-ignore>${svg}</div><div class="fg">${svg}</div>`;
+    fx.appendChild(d);
+  }
+  let k = 0;
+  for (let b = B0 + BP * 4; b < 20.4; b += BP, k++) {
+    if (cuts.some((c) => Math.abs(c - b) < 0.1)) continue;
+    const id = "#st" + (k % 6), left = rs() < 0.5;
+    raw.set(id, { autoAlpha: 1, x: left ? 10 + rs() * 50 : 890 + rs() * 50, y: 240 + rs() * 1450, scale: 1.6, rotation: rs() * 90 }, b);
+    raw.to(id, { scale: 1, rotation: "+=20", duration: 0.13, ease: "steps(2)" }, b);
+    raw.set(id, { autoAlpha: 0 }, b + 0.33);
+  }
+
+  raw.set({}, {}, DUR);
   window.__timelines = window.__timelines || {};
-  window.__timelines["main"] = tl;
+  window.__timelines["main"] = raw;
 })();
 </script>
 </body>
